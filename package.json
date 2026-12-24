@@ -1,0 +1,62 @@
+{
+  "name": "@local/token-ledger",
+  "version": "1.23.0",
+  "private": true,
+  "type": "module",
+  "description": "Aggregate provider-reported token usage by date in a polished multi-page ledger with default, frosted-glass, and crystal-clear liquid-glass themes (Overview, Trends, Models, Sessions, All) with a fully customizable Overview dashboard, centered-bar drag-handle block reordering with smooth drag feedback persisted per page and independently reorderable metric cards, interactive donut share charts for token composition, model usage, and session usage, a built-in session search field, a persisted bars / donut toggle for the usage & cost breakdown card, clickable sessions on the Sessions and Overview pages opening a third-level monitoring panel with turns, steps, output tok/s, cache hit rate, context window occupancy, tool calls, and embedded composition / context rings, clickable metric cards that open detailed analysis pages including recently used sessions, charts, time detail, cache hit rate, configurable metric cards and sections, per-metric display units, a six-tab Settings panel for appearance, overview, units, metrics, sections, and model prices, customizable accents, density, motion, and page width, plus a customisable backdrop board with theme, aurora, soft-gradient, dot-grid, solid-tint, and external image/video styles, custom duo colours, strength control, and five transparency levels each for frosted and liquid glass, and a concise six-step first-use guided tour with spotlight highlights, replayable from both the header help button and a dedicated entry at the bottom of Settings.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "token-usage",
+    "usage-tracker",
+    "cost-estimate",
+    "dashboard"
+  ],
+  "scripts": {
+    "test": "node --test test/aggregate.test.mjs test/host.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EnFan4/dsh-token-ledger.git"
+  },
+  "homepage": "https://github.com/EnFan4/dsh-token-ledger#readme",
+  "bugs": {
+    "url": "https://github.com/EnFan4/dsh-token-ledger/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "aggregate.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "test"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}
