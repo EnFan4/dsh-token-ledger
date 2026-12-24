@@ -72,22 +72,32 @@
 在 PowerShell 中粘贴这一行：
 
 ```powershell
-irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.23.0/install.ps1 | iex
+irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.24.0/install.ps1 | iex
 ```
 
-脚本会自动完成全部步骤：定位 `desktop` profile（或 `DSH_PROFILE` 指定的 profile）→ 调用 DSH 自带的 Node / pnpm 从 GitHub 标签 `v1.23.0` 安装 `@local/token-ledger` → 启用 bundle → 校验安装结果。它会信任系统证书库以兼容本地加速器 / 代理，遇到网络抖动最多重试 3 次，并在修改前把 profile 的 `package.json` 与 `pnpm-lock.yaml` 备份到 `%TEMP%\dsh-token-ledger-install-<时间>`。已安装且启用时重复执行不会做任何改动。需要本机装有 Git；若 Git 不在 PATH 但装在默认位置，脚本会自动补上。安装完成后刷新或重新打开 Harness，侧边栏即可看到「Token 账本」。
+脚本会自动完成全部步骤：定位 `desktop` profile（或 `DSH_PROFILE` 指定的 profile）→ 调用 DSH 自带的 Node / pnpm 从 **npm registry** 安装 `@enfan/dsh-token-ledger@1.24.0` → 启用 bundle → 校验安装结果。如果检测到旧版 GitHub 安装 `@local/token-ledger`，会先自动卸载旧包并移除旧 bundle 条目，再安装并启用新版。它会信任系统证书库以兼容本地加速器 / 代理，遇到网络抖动最多重试 3 次，并在修改前把 profile 的 `package.json` 与 `pnpm-lock.yaml` 备份到 `%TEMP%\dsh-token-ledger-install-<时间>`。已安装且启用时重复执行不会做任何改动。**从 npm 安装不需要 Git。** 安装完成后刷新或重新打开 Harness，侧边栏即可看到「Token 账本」。
 
-给其他 profile 安装时先设置 `$env:DSH_PROFILE='web'` 再执行；安装其他版本可设置 `$env:TOKEN_LEDGER_TAG='v1.23.1'`。脚本源码见 [`install.ps1`](install.ps1)。
+给其他 profile 安装时先设置 `$env:DSH_PROFILE='web'` 再执行；安装其他版本可设置 `$env:TOKEN_LEDGER_VERSION='1.24.1'`。脚本源码见 [`install.ps1`](install.ps1)。
 
-**从 GitHub 安装**
+**从 npm 安装（手动）**
 
-在 Harness 的 **插件（Plugins）** 页选择 **添加插件** 并填入本仓库地址；或在终端将仓库加为 profile 依赖：
+在 Harness 的 **插件（Plugins）** 页选择 **添加插件** 并填入 `@enfan/dsh-token-ledger`；或在终端将 npm 包加为 profile 依赖：
 
 ```powershell
-dsh plugin --profile <你的 profile> add github:EnFan4/dsh-token-ledger
+dsh plugin --profile <你的 profile> add @enfan/dsh-token-ledger
 ```
 
-也可以使用 Release 中的 `.tgz` 包或完整 Git 地址。安装后在插件页启用 `@local/token-ledger`（或通过 `plugin_manager` 的 `install_bundle` 一步完成）。安装后无需重启，侧边栏会出现「Token 账本」入口。
+安装后在插件页启用 `@enfan/dsh-token-ledger`（或通过 `plugin_manager` 的 `install_bundle` 一步完成）。安装后无需重启，侧边栏会出现「Token 账本」入口。
+
+**从 GitHub 源码安装（备选）**
+
+在插件页填入本仓库地址，或使用固定标签：
+
+```powershell
+dsh plugin --profile <你的 profile> add github:EnFan4/dsh-token-ledger#v1.24.0
+```
+
+也可以使用 Release 中的 `.tgz` 包或完整 Git 地址（从 GitHub 安装需要本机有 Git）。安装后同样启用 bundle `@enfan/dsh-token-ledger`。
 
 **从本机目录安装**
 
@@ -152,22 +162,32 @@ Requires DeepSeek Harness `^0.3.0-rc.4`. No build step; plain JavaScript.
 Paste this into PowerShell:
 
 ```powershell
-irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.23.0/install.ps1 | iex
+irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.24.0/install.ps1 | iex
 ```
 
-The script locates the `desktop` profile (or the one named by `DSH_PROFILE`), uses DSH's bundled Node / pnpm to install `@local/token-ledger` from GitHub tag `v1.23.0`, enables its bundle, and verifies the result. It trusts the system certificate store (so local accelerators / proxies work), retries up to 3 times on network hiccups, and backs up the profile's `package.json` and `pnpm-lock.yaml` to `%TEMP%\dsh-token-ledger-install-<timestamp>` before changing anything. Re-running when the plugin is already installed and enabled changes nothing. Git is required; if it is installed in a default location but missing from PATH, the script adds it automatically. Refresh or reopen Harness after installing and **Token ledger** appears in the sidebar.
+The script locates the `desktop` profile (or the one named by `DSH_PROFILE`), uses DSH's bundled Node / pnpm to install `@enfan/dsh-token-ledger@1.24.0` from the **npm registry**, enables its bundle, and verifies the result. If the older GitHub install `@local/token-ledger` is detected, the script removes that legacy package and bundle entry first, then installs and enables the new package. It trusts the system certificate store (so local accelerators / proxies work), retries up to 3 times on network hiccups, and backs up the profile's `package.json` and `pnpm-lock.yaml` to `%TEMP%\dsh-token-ledger-install-<timestamp>` before changing anything. Re-running when the plugin is already installed and enabled changes nothing. **Installing from npm does not require Git.** Refresh or reopen Harness after installing and **Token ledger** appears in the sidebar.
 
-For another profile set `$env:DSH_PROFILE='web'` first; for another version set `$env:TOKEN_LEDGER_TAG='v1.23.1'`. Source: [`install.ps1`](install.ps1).
+For another profile set `$env:DSH_PROFILE='web'` first; for another version set `$env:TOKEN_LEDGER_VERSION='1.24.1'`. Source: [`install.ps1`](install.ps1).
 
-**From GitHub**
+**From npm (manual)**
 
-Use **Plugins → Add plugin** with this repository URL, or add the repository to your profile:
+Use **Plugins → Add plugin** with `@enfan/dsh-token-ledger`, or add the npm package to your profile:
 
 ```powershell
-dsh plugin --profile <your-profile> add github:EnFan4/dsh-token-ledger
+dsh plugin --profile <your-profile> add @enfan/dsh-token-ledger
 ```
 
-Then enable `@local/token-ledger` on the Plugins page (or let `plugin_manager` `install_bundle` do both). A Release `.tgz` asset or the full Git URL works too. No restart is needed; **Token ledger** appears in the sidebar.
+Then enable `@enfan/dsh-token-ledger` on the Plugins page (or let `plugin_manager` `install_bundle` do both). No restart is needed; **Token ledger** appears in the sidebar.
+
+**From GitHub source (alternative)**
+
+Use the repository URL in **Plugins → Add plugin**, or pin the release tag:
+
+```powershell
+dsh plugin --profile <your-profile> add github:EnFan4/dsh-token-ledger#v1.24.0
+```
+
+A Release `.tgz` asset or the full Git URL works too (GitHub installs need Git on the machine). After installing, enable bundle `@enfan/dsh-token-ledger`.
 
 **From a local checkout**
 

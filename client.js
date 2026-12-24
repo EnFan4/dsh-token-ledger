@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/token-ledger',
+  id: '@enfan/dsh-token-ledger',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
