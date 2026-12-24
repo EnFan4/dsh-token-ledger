@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
     // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
-    const PLUGIN_VERSION = '1.25.1';
+    const PLUGIN_VERSION = '1.25.2';
     const UPDATE_CHECK_MS = 30 * 60 * 1000;
     const UPDATE_SOURCES = [
       { id: 'npm', url: 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger/latest' },
@@ -3815,14 +3815,24 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 
 /* ===== Frosted glass theme (former liquid-glass material: heavy blur, bright drifting colour) ===== */
 .tl-root.is-theme-glass {
+  --tl-glass-base: var(--dsw-alias-bg-layer-1);
   --tl-glass-blur: blur(30px) saturate(185%);
-  --tl-glass-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 52%, transparent);
-  --tl-glass-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 30%, transparent);
-  --tl-glass-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 78%, transparent);
-  --tl-glass-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 64%, transparent);
-  --tl-glass-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 48%, transparent);
+  --tl-glass-bg-a: color-mix(in srgb, var(--tl-glass-base) 52%, transparent);
+  --tl-glass-bg-b: color-mix(in srgb, var(--tl-glass-base) 30%, transparent);
+  --tl-glass-panel-a: color-mix(in srgb, var(--tl-glass-base) 78%, transparent);
+  --tl-glass-panel-b: color-mix(in srgb, var(--tl-glass-base) 64%, transparent);
+  --tl-glass-control: color-mix(in srgb, var(--tl-glass-base) 48%, transparent);
   --tl-glass-border: color-mix(in srgb, var(--tl-accent) 24%, transparent);
   --tl-glass-hover-border: color-mix(in srgb, var(--tl-accent) 46%, transparent);
+  --tl-glass-sheen: color-mix(in srgb, white 26%, transparent);
+  --tl-glass-sheen-soft: color-mix(in srgb, white 22%, transparent);
+  --tl-glass-rim: color-mix(in srgb, white 26%, transparent);
+  --tl-glass-rim-hover: color-mix(in srgb, white 32%, transparent);
+  --tl-glass-control-rim: color-mix(in srgb, white 18%, transparent);
+  --tl-glass-focus-rim: color-mix(in srgb, white 20%, transparent);
+  --tl-glass-bottom-line: color-mix(in srgb, var(--tl-accent) 14%, transparent);
+  --tl-glass-bottom-line-hover: color-mix(in srgb, var(--tl-accent) 20%, transparent);
+  --tl-glass-shadow-color: var(--dsw-alias-label-primary);
   background-color: var(--dsw-alias-bg-base);
   background-image:
     radial-gradient(680px 620px at 6% 4%, color-mix(in srgb, var(--tl-bg-1) 36%, transparent), transparent 68%),
@@ -3832,35 +3842,35 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 }
 .tl-root.is-theme-glass.is-glass-l1 {
   --tl-glass-blur: blur(34px) saturate(180%);
-  --tl-glass-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent);
-  --tl-glass-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 56%, transparent);
-  --tl-glass-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 90%, transparent);
-  --tl-glass-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 80%, transparent);
-  --tl-glass-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 64%, transparent);
+  --tl-glass-bg-a: color-mix(in srgb, var(--tl-glass-base) 72%, transparent);
+  --tl-glass-bg-b: color-mix(in srgb, var(--tl-glass-base) 56%, transparent);
+  --tl-glass-panel-a: color-mix(in srgb, var(--tl-glass-base) 90%, transparent);
+  --tl-glass-panel-b: color-mix(in srgb, var(--tl-glass-base) 80%, transparent);
+  --tl-glass-control: color-mix(in srgb, var(--tl-glass-base) 64%, transparent);
 }
 .tl-root.is-theme-glass.is-glass-l2 {
   --tl-glass-blur: blur(32px) saturate(182%);
-  --tl-glass-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 62%, transparent);
-  --tl-glass-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 46%, transparent);
-  --tl-glass-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 84%, transparent);
-  --tl-glass-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 74%, transparent);
-  --tl-glass-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 56%, transparent);
+  --tl-glass-bg-a: color-mix(in srgb, var(--tl-glass-base) 62%, transparent);
+  --tl-glass-bg-b: color-mix(in srgb, var(--tl-glass-base) 46%, transparent);
+  --tl-glass-panel-a: color-mix(in srgb, var(--tl-glass-base) 84%, transparent);
+  --tl-glass-panel-b: color-mix(in srgb, var(--tl-glass-base) 74%, transparent);
+  --tl-glass-control: color-mix(in srgb, var(--tl-glass-base) 56%, transparent);
 }
 .tl-root.is-theme-glass.is-glass-l4 {
   --tl-glass-blur: blur(26px) saturate(190%);
-  --tl-glass-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 40%, transparent);
-  --tl-glass-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 22%, transparent);
-  --tl-glass-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 70%, transparent);
-  --tl-glass-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 56%, transparent);
-  --tl-glass-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 38%, transparent);
+  --tl-glass-bg-a: color-mix(in srgb, var(--tl-glass-base) 40%, transparent);
+  --tl-glass-bg-b: color-mix(in srgb, var(--tl-glass-base) 22%, transparent);
+  --tl-glass-panel-a: color-mix(in srgb, var(--tl-glass-base) 70%, transparent);
+  --tl-glass-panel-b: color-mix(in srgb, var(--tl-glass-base) 56%, transparent);
+  --tl-glass-control: color-mix(in srgb, var(--tl-glass-base) 38%, transparent);
 }
 .tl-root.is-theme-glass.is-glass-l5 {
   --tl-glass-blur: blur(22px) saturate(196%);
-  --tl-glass-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 30%, transparent);
-  --tl-glass-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 14%, transparent);
-  --tl-glass-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 62%, transparent);
-  --tl-glass-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 48%, transparent);
-  --tl-glass-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 30%, transparent);
+  --tl-glass-bg-a: color-mix(in srgb, var(--tl-glass-base) 30%, transparent);
+  --tl-glass-bg-b: color-mix(in srgb, var(--tl-glass-base) 14%, transparent);
+  --tl-glass-panel-a: color-mix(in srgb, var(--tl-glass-base) 62%, transparent);
+  --tl-glass-panel-b: color-mix(in srgb, var(--tl-glass-base) 48%, transparent);
+  --tl-glass-control: color-mix(in srgb, var(--tl-glass-base) 30%, transparent);
 }
 .tl-root.is-theme-glass .tl-header,
 .tl-root.is-theme-glass .tl-toolbar,
@@ -3880,17 +3890,17 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-glass .tl-recentEmpty,
 .tl-root.is-theme-glass .tl-pageEmpty {
   background:
-    radial-gradient(120% 100% at 10% 0%, color-mix(in srgb, white 26%, transparent), transparent 54%),
+    radial-gradient(120% 100% at 10% 0%, var(--tl-glass-sheen), transparent 54%),
     radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--tl-accent) 16%, transparent), transparent 66%),
     linear-gradient(150deg, var(--tl-glass-bg-a), var(--tl-glass-bg-b));
   border-color: var(--tl-glass-border);
-  box-shadow: 0 24px 48px -30px color-mix(in srgb, var(--dsw-alias-label-primary) 50%, transparent), inset 0 1px 0 color-mix(in srgb, white 26%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--tl-accent) 14%, transparent);
+  box-shadow: 0 24px 48px -30px color-mix(in srgb, var(--tl-glass-shadow-color) 50%, transparent), inset 0 1px 0 var(--tl-glass-rim), inset 0 -1px 0 var(--tl-glass-bottom-line);
   -webkit-backdrop-filter: var(--tl-glass-blur);
   backdrop-filter: var(--tl-glass-blur);
 }
 .tl-root.is-theme-glass .tl-displayPanel {
   background:
-    radial-gradient(120% 100% at 10% 0%, color-mix(in srgb, white 22%, transparent), transparent 54%),
+    radial-gradient(120% 100% at 10% 0%, var(--tl-glass-sheen-soft), transparent 54%),
     radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--tl-accent) 14%, transparent), transparent 66%),
     linear-gradient(150deg, var(--tl-glass-panel-a), var(--tl-glass-panel-b));
 }
@@ -3902,7 +3912,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-glass .tl-moduleOption:hover,
 .tl-root.is-theme-glass .tl-overviewOption:hover {
   border-color: var(--tl-glass-hover-border);
-  box-shadow: 0 28px 52px -30px color-mix(in srgb, var(--tl-accent) 46%, transparent), inset 0 1px 0 color-mix(in srgb, white 32%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--tl-accent) 20%, transparent);
+  box-shadow: 0 28px 52px -30px color-mix(in srgb, var(--tl-accent) 46%, transparent), inset 0 1px 0 var(--tl-glass-rim-hover), inset 0 -1px 0 var(--tl-glass-bottom-line-hover);
 }
 .tl-root.is-theme-glass .tl-recentRow:hover,
 .tl-root.is-theme-glass .tl-metricSetting:hover,
@@ -3910,20 +3920,20 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-glass .tl-overviewOption:hover,
 .tl-root.is-theme-glass .tl-donutLegendItem:hover,
 .tl-root.is-theme-glass .tl-donutLegendItem.is-active {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--tl-accent) 12%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 52%, transparent));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tl-accent) 12%, transparent), color-mix(in srgb, var(--tl-glass-base) 52%, transparent));
 }
 .tl-root.is-theme-glass .tl-metricSetting.is-on,
 .tl-root.is-theme-glass .tl-moduleOption.is-on,
 .tl-root.is-theme-glass .tl-overviewOption.is-on {
   background:
-    radial-gradient(120% 100% at 10% 0%, color-mix(in srgb, white 22%, transparent), transparent 54%),
-    linear-gradient(150deg, color-mix(in srgb, var(--tl-accent) 18%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 52%, transparent));
+    radial-gradient(120% 100% at 10% 0%, var(--tl-glass-sheen-soft), transparent 54%),
+    linear-gradient(150deg, color-mix(in srgb, var(--tl-accent) 18%, transparent), color-mix(in srgb, var(--tl-glass-base) 52%, transparent));
   border-color: color-mix(in srgb, var(--tl-accent) 42%, transparent);
 }
 .tl-root.is-theme-glass .tl-stat.is-accent {
   background:
-    radial-gradient(120% 100% at 10% 0%, color-mix(in srgb, white 22%, transparent), transparent 54%),
-    linear-gradient(160deg, color-mix(in srgb, var(--tl-accent) 18%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 54%, transparent));
+    radial-gradient(120% 100% at 10% 0%, var(--tl-glass-sheen-soft), transparent 54%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tl-accent) 18%, transparent), color-mix(in srgb, var(--tl-glass-base) 54%, transparent));
 }
 .tl-root.is-theme-glass .tl-btn,
 .tl-root.is-theme-glass .tl-iconBtn,
@@ -3932,7 +3942,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-glass .tl-input {
   background: var(--tl-glass-control);
   border-color: var(--tl-glass-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 18%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-glass-control-rim);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
 }
@@ -3940,7 +3950,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   color: var(--tl-accent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--tl-accent) 24%, transparent), color-mix(in srgb, var(--tl-accent) 10%, transparent));
   border-color: color-mix(in srgb, var(--tl-accent) 60%, transparent);
-  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--tl-accent) 75%, transparent), inset 0 1px 0 color-mix(in srgb, white 32%, transparent);
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--tl-accent) 75%, transparent), inset 0 1px 0 var(--tl-glass-rim-hover);
 }
 .tl-root.is-theme-glass .tl-btn:hover:not(:disabled) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--tl-accent) 18%, transparent), color-mix(in srgb, var(--tl-accent) 8%, transparent));
@@ -3949,14 +3959,14 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-glass .tl-searchField {
   background: var(--tl-glass-control);
   border-color: var(--tl-glass-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-glass-control-rim);
   -webkit-backdrop-filter: blur(10px) saturate(150%);
   backdrop-filter: blur(10px) saturate(150%);
 }
 .tl-root.is-theme-glass .tl-searchField:focus-within {
   background: color-mix(in srgb, var(--tl-accent) 9%, var(--tl-glass-control));
   border-color: var(--tl-glass-hover-border);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 14%, transparent), inset 0 1px 0 color-mix(in srgb, white 20%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 14%, transparent), inset 0 1px 0 var(--tl-glass-focus-rim);
 }
 .tl-root.is-theme-glass .tl-segmentWrap {
   background: var(--tl-glass-control);
@@ -3983,16 +3993,49 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   border-color: var(--tl-glass-border);
 }
 
+
+/* Dark-mode frosted glass: deep navy base, restrained cool specular rim, heavier black depth */
+.tl-root.is-theme-glass.is-dark-scheme {
+  --tl-glass-base: #0f192b;
+  --tl-glass-border: color-mix(in srgb, #b9d4ff 18%, transparent);
+  --tl-glass-hover-border: color-mix(in srgb, var(--tl-accent) 52%, #cfe0ff 16%);
+  --tl-glass-sheen: color-mix(in srgb, #bfdbfe 10%, transparent);
+  --tl-glass-sheen-soft: color-mix(in srgb, #bfdbfe 7%, transparent);
+  --tl-glass-rim: color-mix(in srgb, #dbeafe 13%, transparent);
+  --tl-glass-rim-hover: color-mix(in srgb, #eaf2ff 18%, transparent);
+  --tl-glass-control-rim: color-mix(in srgb, #dbeafe 9%, transparent);
+  --tl-glass-focus-rim: color-mix(in srgb, #eff6ff 14%, transparent);
+  --tl-glass-bottom-line: color-mix(in srgb, var(--tl-accent) 24%, transparent);
+  --tl-glass-bottom-line-hover: color-mix(in srgb, var(--tl-accent) 32%, transparent);
+  --tl-glass-shadow-color: #000000;
+  background-image:
+    radial-gradient(680px 620px at 6% 4%, color-mix(in srgb, var(--tl-bg-1) 48%, transparent), transparent 68%),
+    radial-gradient(560px 540px at 96% 10%, color-mix(in srgb, var(--tl-bg-2) 36%, transparent), transparent 70%),
+    radial-gradient(720px 640px at 50% 98%, color-mix(in srgb, var(--tl-bg-3) 28%, transparent), transparent 72%),
+    radial-gradient(560px 560px at 4% 76%, color-mix(in srgb, var(--tl-bg-1) 24%, transparent), transparent 72%);
+}
 /* ===== Liquid glass theme (crystal clear, low blur, strong specular rim and layered soft shadows) ===== */
 .tl-root.is-theme-liquid {
+  --tl-liquid-base: var(--dsw-alias-bg-layer-1);
+  --tl-liquid-white: white;
+  --tl-liquid-sheen-main: color-mix(in srgb, white 54%, transparent);
+  --tl-liquid-sheen-panel: color-mix(in srgb, white 36%, transparent);
+  --tl-liquid-sheen-hover: color-mix(in srgb, white 64%, transparent);
+  --tl-liquid-sheen-soft: color-mix(in srgb, white 58%, transparent);
+  --tl-liquid-sheen-active: color-mix(in srgb, white 56%, transparent);
+  --tl-liquid-control-rim: color-mix(in srgb, white 52%, transparent);
+  --tl-liquid-strong-rim: color-mix(in srgb, white 55%, transparent);
+  --tl-liquid-panel-rim: color-mix(in srgb, white 56%, transparent);
+  --tl-liquid-focus-rim: color-mix(in srgb, white 62%, transparent);
+  --tl-liquid-control-shadow-color: var(--dsw-alias-label-primary);
   --tl-liquid-blur: blur(11px) saturate(215%) brightness(1.07) contrast(1.05);
-  --tl-liquid-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 28%, transparent);
-  --tl-liquid-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent);
-  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 32%, transparent);
-  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 10%, transparent);
-  --tl-liquid-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 62%, transparent);
-  --tl-liquid-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 42%, transparent);
-  --tl-liquid-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 32%, transparent);
+  --tl-liquid-bg-a: color-mix(in srgb, var(--tl-liquid-base) 28%, transparent);
+  --tl-liquid-bg-b: color-mix(in srgb, var(--tl-liquid-base) 8%, transparent);
+  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--tl-liquid-base) 32%, transparent);
+  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--tl-liquid-base) 10%, transparent);
+  --tl-liquid-panel-a: color-mix(in srgb, var(--tl-liquid-base) 62%, transparent);
+  --tl-liquid-panel-b: color-mix(in srgb, var(--tl-liquid-base) 42%, transparent);
+  --tl-liquid-control: color-mix(in srgb, var(--tl-liquid-base) 32%, transparent);
   --tl-liquid-border: color-mix(in srgb, white 46%, transparent);
   --tl-liquid-border-hover: color-mix(in srgb, white 72%, transparent);
   --tl-liquid-shadow:
@@ -4022,43 +4065,82 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 }
 .tl-root.is-theme-liquid.is-liquid-l1 {
   --tl-liquid-blur: blur(17px) saturate(200%) brightness(1.04) contrast(1.03);
-  --tl-liquid-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 50%, transparent);
-  --tl-liquid-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 32%, transparent);
-  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 55%, transparent);
-  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 36%, transparent);
-  --tl-liquid-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 78%, transparent);
-  --tl-liquid-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 62%, transparent);
-  --tl-liquid-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 52%, transparent);
+  --tl-liquid-bg-a: color-mix(in srgb, var(--tl-liquid-base) 50%, transparent);
+  --tl-liquid-bg-b: color-mix(in srgb, var(--tl-liquid-base) 32%, transparent);
+  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--tl-liquid-base) 55%, transparent);
+  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--tl-liquid-base) 36%, transparent);
+  --tl-liquid-panel-a: color-mix(in srgb, var(--tl-liquid-base) 78%, transparent);
+  --tl-liquid-panel-b: color-mix(in srgb, var(--tl-liquid-base) 62%, transparent);
+  --tl-liquid-control: color-mix(in srgb, var(--tl-liquid-base) 52%, transparent);
 }
 .tl-root.is-theme-liquid.is-liquid-l2 {
   --tl-liquid-blur: blur(14px) saturate(208%) brightness(1.055) contrast(1.04);
-  --tl-liquid-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 38%, transparent);
-  --tl-liquid-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 18%, transparent);
-  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 43%, transparent);
-  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 22%, transparent);
-  --tl-liquid-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 70%, transparent);
-  --tl-liquid-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 52%, transparent);
-  --tl-liquid-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 42%, transparent);
+  --tl-liquid-bg-a: color-mix(in srgb, var(--tl-liquid-base) 38%, transparent);
+  --tl-liquid-bg-b: color-mix(in srgb, var(--tl-liquid-base) 18%, transparent);
+  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--tl-liquid-base) 43%, transparent);
+  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--tl-liquid-base) 22%, transparent);
+  --tl-liquid-panel-a: color-mix(in srgb, var(--tl-liquid-base) 70%, transparent);
+  --tl-liquid-panel-b: color-mix(in srgb, var(--tl-liquid-base) 52%, transparent);
+  --tl-liquid-control: color-mix(in srgb, var(--tl-liquid-base) 42%, transparent);
 }
 .tl-root.is-theme-liquid.is-liquid-l4 {
   --tl-liquid-blur: blur(9px) saturate(222%) brightness(1.08) contrast(1.06);
-  --tl-liquid-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 20%, transparent);
-  --tl-liquid-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 5%, transparent);
-  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 24%, transparent);
-  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 7%, transparent);
-  --tl-liquid-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 54%, transparent);
-  --tl-liquid-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 34%, transparent);
-  --tl-liquid-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 24%, transparent);
+  --tl-liquid-bg-a: color-mix(in srgb, var(--tl-liquid-base) 20%, transparent);
+  --tl-liquid-bg-b: color-mix(in srgb, var(--tl-liquid-base) 5%, transparent);
+  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--tl-liquid-base) 24%, transparent);
+  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--tl-liquid-base) 7%, transparent);
+  --tl-liquid-panel-a: color-mix(in srgb, var(--tl-liquid-base) 54%, transparent);
+  --tl-liquid-panel-b: color-mix(in srgb, var(--tl-liquid-base) 34%, transparent);
+  --tl-liquid-control: color-mix(in srgb, var(--tl-liquid-base) 24%, transparent);
 }
 .tl-root.is-theme-liquid.is-liquid-l5 {
   --tl-liquid-blur: blur(6px) saturate(230%) brightness(1.09) contrast(1.07);
-  --tl-liquid-bg-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 14%, transparent);
-  --tl-liquid-bg-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 2%, transparent);
-  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 17%, transparent);
-  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 4%, transparent);
-  --tl-liquid-panel-a: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 46%, transparent);
-  --tl-liquid-panel-b: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 26%, transparent);
-  --tl-liquid-control: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 16%, transparent);
+  --tl-liquid-bg-a: color-mix(in srgb, var(--tl-liquid-base) 14%, transparent);
+  --tl-liquid-bg-b: color-mix(in srgb, var(--tl-liquid-base) 2%, transparent);
+  --tl-liquid-bg-hover-a: color-mix(in srgb, var(--tl-liquid-base) 17%, transparent);
+  --tl-liquid-bg-hover-b: color-mix(in srgb, var(--tl-liquid-base) 4%, transparent);
+  --tl-liquid-panel-a: color-mix(in srgb, var(--tl-liquid-base) 46%, transparent);
+  --tl-liquid-panel-b: color-mix(in srgb, var(--tl-liquid-base) 26%, transparent);
+  --tl-liquid-control: color-mix(in srgb, var(--tl-liquid-base) 16%, transparent);
+}
+
+/* Dark-mode liquid glass: smoky sapphire tint, controlled cool sheen, crisp dimmed rim, layered black depth */
+.tl-root.is-theme-liquid.is-dark-scheme {
+  --tl-liquid-base: #0c1628;
+  --tl-liquid-border: color-mix(in srgb, #b9d4ff 19%, transparent);
+  --tl-liquid-border-hover: color-mix(in srgb, #eaf2ff 36%, transparent);
+  --tl-liquid-white: #dbeafe;
+  --tl-liquid-sheen-main: color-mix(in srgb, #bfdbfe 11%, transparent);
+  --tl-liquid-sheen-panel: color-mix(in srgb, #bfdbfe 9%, transparent);
+  --tl-liquid-sheen-hover: color-mix(in srgb, #cfe0ff 16%, transparent);
+  --tl-liquid-sheen-soft: color-mix(in srgb, #bfdbfe 8%, transparent);
+  --tl-liquid-sheen-active: color-mix(in srgb, #cfe0ff 12%, transparent);
+  --tl-liquid-control-rim: color-mix(in srgb, #dbeafe 11%, transparent);
+  --tl-liquid-strong-rim: color-mix(in srgb, #eaf2ff 17%, transparent);
+  --tl-liquid-panel-rim: color-mix(in srgb, #eaf2ff 14%, transparent);
+  --tl-liquid-focus-rim: color-mix(in srgb, #eff6ff 24%, transparent);
+  --tl-liquid-control-shadow-color: #000000;
+  --tl-liquid-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tl-accent) 18%, transparent),
+    0 1px 1px rgba(0, 0, 0, 0.5),
+    0 8px 18px -10px rgba(0, 0, 0, 0.62),
+    0 24px 52px -26px rgba(0, 0, 0, 0.72),
+    0 44px 88px -44px color-mix(in srgb, var(--tl-accent) 40%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #dbeafe 14%, transparent),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  --tl-liquid-shadow-hover:
+    0 0 0 1px color-mix(in srgb, var(--tl-accent) 26%, transparent),
+    0 2px 4px rgba(0, 0, 0, 0.52),
+    0 14px 28px -14px rgba(0, 0, 0, 0.68),
+    0 34px 68px -26px rgba(0, 0, 0, 0.76),
+    0 60px 110px -48px color-mix(in srgb, var(--tl-accent) 50%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #eaf2ff 20%, transparent),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.38);
+  background-image:
+    radial-gradient(720px 640px at 8% 0%, color-mix(in srgb, var(--tl-bg-1) 50%, transparent), transparent 66%),
+    radial-gradient(600px 560px at 94% 12%, color-mix(in srgb, var(--tl-bg-2) 38%, transparent), transparent 68%),
+    radial-gradient(760px 660px at 48% 100%, color-mix(in srgb, var(--tl-bg-3) 30%, transparent), transparent 70%),
+    radial-gradient(600px 600px at 0% 78%, color-mix(in srgb, var(--tl-bg-1) 26%, transparent), transparent 70%);
 }
 .tl-root.is-theme-liquid .tl-ambientBlob { animation: tl-liquidBreathe 14s ease-in-out infinite alternate; }
 .tl-root.is-theme-liquid .tl-ambientBlob.is-2 { animation-duration: 17s; animation-delay: -4s; }
@@ -4088,7 +4170,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-liquid .tl-recentEmpty,
 .tl-root.is-theme-liquid .tl-pageEmpty {
   background:
-    radial-gradient(130% 90% at 10% -18%, color-mix(in srgb, white 54%, transparent), transparent 40%),
+    radial-gradient(130% 90% at 10% -18%, var(--tl-liquid-sheen-main), transparent 40%),
     radial-gradient(80% 70% at 90% 118%, color-mix(in srgb, var(--tl-bg-1) 16%, transparent), transparent 58%),
     radial-gradient(100% 90% at 100% 0%, color-mix(in srgb, var(--tl-accent) 18%, transparent), transparent 60%),
     linear-gradient(155deg, var(--tl-liquid-bg-a), var(--tl-liquid-bg-b));
@@ -4100,7 +4182,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 }
 .tl-root.is-theme-liquid .tl-displayPanel {
   background:
-    radial-gradient(130% 90% at 10% -18%, color-mix(in srgb, white 36%, transparent), transparent 44%),
+    radial-gradient(130% 90% at 10% -18%, var(--tl-liquid-sheen-panel), transparent 44%),
     radial-gradient(80% 70% at 90% 118%, color-mix(in srgb, var(--tl-bg-1) 10%, transparent), transparent 58%),
     radial-gradient(100% 90% at 100% 0%, color-mix(in srgb, var(--tl-accent) 13%, transparent), transparent 60%),
     linear-gradient(155deg, var(--tl-liquid-panel-a), var(--tl-liquid-panel-b));
@@ -4113,7 +4195,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-liquid .tl-moduleOption:hover,
 .tl-root.is-theme-liquid .tl-overviewOption:hover {
   background:
-    radial-gradient(130% 90% at 10% -18%, color-mix(in srgb, white 64%, transparent), transparent 42%),
+    radial-gradient(130% 90% at 10% -18%, var(--tl-liquid-sheen-hover), transparent 42%),
     radial-gradient(80% 70% at 90% 118%, color-mix(in srgb, var(--tl-bg-1) 22%, transparent), transparent 60%),
     radial-gradient(100% 90% at 100% 0%, color-mix(in srgb, var(--tl-accent) 22%, transparent), transparent 62%),
     linear-gradient(155deg, var(--tl-liquid-bg-hover-a), var(--tl-liquid-bg-hover-b));
@@ -4127,21 +4209,21 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-liquid .tl-donutLegendItem:hover,
 .tl-root.is-theme-liquid .tl-donutLegendItem.is-active {
   background:
-    radial-gradient(130% 90% at 10% -18%, color-mix(in srgb, white 58%, transparent), transparent 44%),
+    radial-gradient(130% 90% at 10% -18%, var(--tl-liquid-sheen-soft), transparent 44%),
     linear-gradient(155deg, color-mix(in srgb, var(--tl-accent) 16%, transparent), var(--tl-liquid-bg-hover-a));
 }
 .tl-root.is-theme-liquid .tl-metricSetting.is-on,
 .tl-root.is-theme-liquid .tl-moduleOption.is-on,
 .tl-root.is-theme-liquid .tl-overviewOption.is-on {
   background:
-    radial-gradient(130% 90% at 10% -18%, color-mix(in srgb, white 56%, transparent), transparent 42%),
+    radial-gradient(130% 90% at 10% -18%, var(--tl-liquid-sheen-active), transparent 42%),
     radial-gradient(100% 90% at 100% 0%, color-mix(in srgb, var(--tl-accent) 22%, transparent), transparent 60%),
     linear-gradient(155deg, color-mix(in srgb, var(--tl-accent) 20%, transparent), var(--tl-liquid-bg-a));
-  border-color: color-mix(in srgb, var(--tl-accent) 46%, white);
+  border-color: color-mix(in srgb, var(--tl-accent) 46%, var(--tl-liquid-white));
 }
 .tl-root.is-theme-liquid .tl-stat.is-accent {
   background:
-    radial-gradient(130% 90% at 10% -18%, color-mix(in srgb, white 56%, transparent), transparent 42%),
+    radial-gradient(130% 90% at 10% -18%, var(--tl-liquid-sheen-active), transparent 42%),
     radial-gradient(100% 90% at 100% 0%, color-mix(in srgb, var(--tl-accent) 26%, transparent), transparent 60%),
     linear-gradient(155deg, color-mix(in srgb, var(--tl-accent) 24%, transparent), var(--tl-liquid-bg-a));
 }
@@ -4150,65 +4232,65 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 .tl-root.is-theme-liquid .tl-select,
 .tl-root.is-theme-liquid .tl-dateInput,
 .tl-root.is-theme-liquid .tl-input {
-  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 6%, transparent));
+  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--tl-liquid-base) 6%, transparent));
   border-color: var(--tl-liquid-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 52%, transparent), 0 4px 12px -8px color-mix(in srgb, var(--dsw-alias-label-primary) 30%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-liquid-control-rim), 0 4px 12px -8px color-mix(in srgb, var(--tl-liquid-control-shadow-color) 30%, transparent);
   -webkit-backdrop-filter: blur(8px) saturate(200%) brightness(1.06);
   backdrop-filter: blur(8px) saturate(200%) brightness(1.06);
 }
 .tl-root.is-theme-liquid .tl-btn.is-brand {
   color: var(--tl-accent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--tl-accent) 30%, transparent), color-mix(in srgb, var(--tl-accent) 10%, transparent));
-  border-color: color-mix(in srgb, var(--tl-accent) 55%, white);
-  box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--tl-accent) 75%, transparent), inset 0 1px 0 color-mix(in srgb, white 55%, transparent);
+  border-color: color-mix(in srgb, var(--tl-accent) 55%, var(--tl-liquid-white));
+  box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--tl-accent) 75%, transparent), inset 0 1px 0 var(--tl-liquid-strong-rim);
 }
 .tl-root.is-theme-liquid .tl-btn:hover:not(:disabled) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--tl-accent) 22%, transparent), color-mix(in srgb, var(--tl-accent) 8%, transparent));
   border-color: var(--tl-liquid-border-hover);
 }
 .tl-root.is-theme-liquid .tl-searchField {
-  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 6%, transparent));
+  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--tl-liquid-base) 6%, transparent));
   border-color: var(--tl-liquid-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 48%, transparent), 0 4px 12px -8px color-mix(in srgb, var(--dsw-alias-label-primary) 30%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-liquid-control-rim), 0 4px 12px -8px color-mix(in srgb, var(--tl-liquid-control-shadow-color) 30%, transparent);
   -webkit-backdrop-filter: blur(10px) saturate(195%) brightness(1.05);
   backdrop-filter: blur(10px) saturate(195%) brightness(1.05);
 }
 .tl-root.is-theme-liquid .tl-searchField:focus-within {
-  background: linear-gradient(155deg, color-mix(in srgb, var(--tl-accent) 12%, var(--tl-liquid-control)), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 10%, transparent));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--tl-accent) 12%, var(--tl-liquid-control)), color-mix(in srgb, var(--tl-liquid-base) 10%, transparent));
   border-color: var(--tl-liquid-border-hover);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 16%, transparent), inset 0 1px 0 color-mix(in srgb, white 62%, transparent), 0 8px 20px -12px color-mix(in srgb, var(--tl-accent) 50%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 16%, transparent), inset 0 1px 0 var(--tl-liquid-focus-rim), 0 8px 20px -12px color-mix(in srgb, var(--tl-accent) 50%, transparent);
 }
 .tl-root.is-theme-liquid .tl-segmentWrap {
-  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent));
+  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--tl-liquid-base) 8%, transparent));
   border-color: var(--tl-liquid-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 42%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-liquid-control-rim);
   -webkit-backdrop-filter: blur(10px) saturate(190%) brightness(1.04);
   backdrop-filter: blur(10px) saturate(190%) brightness(1.04);
 }
 .tl-root.is-theme-liquid .tl-segBtn.is-active {
   background: linear-gradient(180deg, color-mix(in srgb, var(--tl-accent) 24%, transparent), color-mix(in srgb, var(--tl-accent) 10%, transparent));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 44%, transparent), 0 4px 10px -6px color-mix(in srgb, var(--tl-accent) 45%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-liquid-strong-rim), 0 4px 10px -6px color-mix(in srgb, var(--tl-accent) 45%, transparent);
 }
 .tl-root.is-theme-liquid .tl-versionBox {
-  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent));
+  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--tl-liquid-base) 8%, transparent));
   border-color: var(--tl-liquid-border);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 42%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-liquid-control-rim);
   -webkit-backdrop-filter: blur(10px) saturate(190%) brightness(1.04);
   backdrop-filter: blur(10px) saturate(190%) brightness(1.04);
 }
 .tl-root.is-theme-liquid .tl-versionBox.has-update {
   border-color: color-mix(in srgb, var(--tl-accent) 58%, var(--tl-liquid-border));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 48%, transparent), 0 0 0 3px color-mix(in srgb, var(--tl-accent) 12%, transparent);
+  box-shadow: inset 0 1px 0 var(--tl-liquid-control-rim), 0 0 0 3px color-mix(in srgb, var(--tl-accent) 12%, transparent);
 }
 .tl-root.is-theme-liquid .tl-sponsorCard {
   background: linear-gradient(155deg, var(--tl-liquid-panel-a), var(--tl-liquid-panel-b));
   border-color: var(--tl-liquid-border);
-  box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 color-mix(in srgb, white 56%, transparent);
+  box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 var(--tl-liquid-panel-rim);
 }
 .tl-root.is-theme-liquid .tl-versionPanel {
   background: linear-gradient(155deg, var(--tl-liquid-panel-a), var(--tl-liquid-panel-b));
   border-color: var(--tl-liquid-border);
-  box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 color-mix(in srgb, white 56%, transparent);
+  box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 var(--tl-liquid-panel-rim);
 }
 /* ===== Customisable backdrop board ===== */
 .tl-root.is-bg-aurora,
@@ -5068,6 +5150,14 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       };
     }
 
+    function selectColorScheme(snapshot) {
+      return snapshot && snapshot.active && snapshot.active.colorScheme === 'dark' ? 'dark' : 'light';
+    }
+
+    function useFallbackColorScheme(selector) {
+      return typeof selector === 'function' ? selector(null) : null;
+    }
+
     function svgIcon(size, children, extra) {
       return h('svg', {
         className: 'tl-icon',
@@ -5783,8 +5873,10 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       );
     }
 
-    function UsagePage({ ctx }) {
+    function UsagePage({ ctx, themeHook }) {
       const { locale, t } = useLocale(ctx);
+      const useThemeSnapshot = typeof themeHook === 'function' ? themeHook : useFallbackColorScheme;
+      const colorScheme = useThemeSnapshot(selectColorScheme) === 'dark' ? 'dark' : 'light';
       const [overrides, setOverrides] = useState(readStoredOverrides);
       const [display, setDisplay] = useState(readStoredDisplaySettings);
       const [bgMediaObjectUrl, setBgMediaObjectUrl] = useState('');
@@ -9339,6 +9431,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         + (display.density === 'compact' ? ' is-compact' : '')
         + (display.width === 'wide' ? ' is-wide' : '')
         + (display.theme && display.theme !== 'default' ? ' is-theme-' + display.theme : '')
+        + (colorScheme === 'dark' ? ' is-dark-scheme' : '')
         + ' is-bg-' + (BG_STYLE_OPTIONS.includes(display.bgStyle) ? display.bgStyle : 'theme')
         + ' is-glass-l' + Math.max(1, Math.min(5, Math.round(Number(display.glassLevel) || 3)))
         + ' is-liquid-l' + Math.max(1, Math.min(5, Math.round(Number(display.liquidLevel) || 3)))
@@ -9767,7 +9860,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: 'token-ledger',
-        }, () => h(UsagePage, { ctx })));
+        }, slotProps => h(UsagePage, { ctx, themeHook: slotProps && slotProps.useTheme })));
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: 'token-ledger',
