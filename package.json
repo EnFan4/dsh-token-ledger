@@ -1,6 +1,6 @@
 {
   "name": "@enfan/dsh-token-ledger",
-  "version": "1.25.2",
+  "version": "1.25.3",
   "type": "module",
   "publishConfig": {
     "access": "public"

@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
     // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
-    const PLUGIN_VERSION = '1.25.2';
+    const PLUGIN_VERSION = '1.25.3';
     const UPDATE_CHECK_MS = 30 * 60 * 1000;
     const UPDATE_SOURCES = [
       { id: 'npm', url: 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger/latest' },
@@ -6528,7 +6528,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         setUpdateProgress(started);
         let request;
         try {
-          request = manager.updateBundle(PACKAGE_NAME, version);
+        request = manager.updateBundle(PACKAGE_NAME, version, {});
         } catch (error) {
           failHotUpdate(version, error && error.message);
           return;
