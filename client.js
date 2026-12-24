@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
     // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
-    const PLUGIN_VERSION = '1.25.4';
+    const PLUGIN_VERSION = '1.25.5';
     const UPDATE_CHECK_MS = 30 * 60 * 1000;
     const VERSION_CATALOG_URL = 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger';
     const AUTO_UPDATE_KEY = 'dsh.token-ledger.auto-update.v1';
@@ -28,6 +28,10 @@ window.__ModuleLoader__.load({
     ];
     // Concise, hand-written release overviews shown in the version panel.
     const VERSION_OVERVIEWS = {
+      '1.25.5': {
+        zh: '修复版本中心面板被页头裁剪的问题，二级面板与更新、回退确认完整可见。',
+        en: 'Fixes the version center being clipped by the header; the secondary panel and update / rollback confirmations are fully visible.',
+      },
       '1.25.4': {
         zh: '版本中心：自动更新开关、历史版本概览、更新确认与一键回退。',
         en: 'Version center: auto-update switch, release overviews, update confirmation, and one-click rollback.',
@@ -3079,9 +3083,10 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 .tl-updateCheck:disabled { cursor: default; opacity: 0.78; }
 /* ===== Version secondary panel ===== */
 .tl-versionPanel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
+  /* Mounted as a direct child of .tl-root, outside the header's overflow/backdrop-filter context. */
+  position: fixed;
+  left: 12px;
+  top: 56px;
   z-index: 9100;
   width: min(360px, calc(100vw - 24px));
   max-height: calc(100vh - 24px);
@@ -6444,7 +6449,13 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             : 480;
           let top = rect.bottom + 8;
           if (top + panelHeight > vh - 12) top = Math.max(12, rect.top - panelHeight - 8);
-          setVersionPanelBox({ left: left + 'px', top: top + 'px', width: width + 'px' });
+          const nextBox = { left: left + 'px', top: top + 'px', width: width + 'px' };
+          setVersionPanelBox(previous => (previous
+            && previous.left === nextBox.left
+            && previous.top === nextBox.top
+            && previous.width === nextBox.width)
+            ? previous
+            : nextBox);
         };
         const schedule = () => {
           if (typeof window.requestAnimationFrame !== 'function') { measure(); return; }
@@ -6483,7 +6494,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           window.removeEventListener('keydown', onKeyDown);
           if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('mousedown', onPointerDown);
         };
-      }, [versionPanelOpen]);
+      }, [versionPanelOpen, selectedVersion, autoUpdate, versionCatalog.status, versionCatalog.versions.length]);
 
       useEffect(() => {
         if (!versionPanelOpen) {
@@ -7951,7 +7962,6 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           checkBusy || hotUpdating ? h('span', { className: 'tl-spinner tl-inlineSpinner', 'aria-hidden': true }) : h(RefreshIcon, { size: 12 }),
           h('span', null, checkLabel),
         ),
-        versionPanel,
       );
       const header = h('header', { className: 'tl-header' },
         h('div', { className: 'tl-headerMain' },
@@ -10344,6 +10354,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         h('div', { className: 'tl-inner' }, header, settingsPanel, toolbar, content),
         sponsorDialog,
         feedbackDialog,
+        versionPanel,
         versionConfirmDialog,
         tourOverlay,
       );
