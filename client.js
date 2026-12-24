@@ -27,6 +27,10 @@ window.__ModuleLoader__.load({
     const FEEDBACK_QQ = '2656303281';
     const FEEDBACK_ISSUE_URL = 'https://github.com/EnFan4/dsh-token-ledger/issues/new';
     const FEEDBACK_MAX_LENGTH = 2000;
+    const PACKAGE_NAME = '@enfan/dsh-token-ledger';
+    const REPOSITORY_URL = 'https://github.com/EnFan4/dsh-token-ledger';
+    const UPDATE_RUNTIME_KEY = 'dsh.token-ledger.update-runtime.v1';
+    const UPDATE_RUNTIME_RECENT_MS = 10 * 60 * 1000;
     const REFRESH_MS = 15000;
     const RATE_FIELDS = ['input', 'cacheRead', 'cacheWrite', 'output'];
     const TOKEN_UNITS = ['auto', 'raw', 'K', 'M', 'B', 'wan', 'yi'];
@@ -157,12 +161,32 @@ window.__ModuleLoader__.load({
       'settings.replayTour': '再次查看引导',
       'update.check': '检查更新',
       'update.checking': '检查中…',
-      'update.checkTitle': '从 npm 或 GitHub 检查是否有新版本',
+      'update.checkTitle': '从 npm 或 GitHub 检查并自动热更新到新版本',
       'update.upToDate': '已是最新',
-      'update.availableTitle': '发现新版本 v{version}，来源：{source}。点击打开新版本页面。',
+      'update.availableTitle': '发现新版本 v{version}，来源：{source}。',
       'update.currentTitle': '当前版本 v{version}',
       'update.error': '检查失败',
       'update.errorHint': '暂时无法连接 npm 或 GitHub，请稍后再试。',
+      'update.panelOpen': '打开版本信息面板',
+      'update.panelTitle': '版本信息',
+      'update.panelLabel': 'Token 账本版本与仓库',
+      'update.panelClose': '关闭版本信息面板',
+      'update.currentLabel': '当前版本',
+      'update.statusLabel': '更新状态',
+      'update.idle': '等待检查',
+      'update.repository': 'GitHub 仓库',
+      'update.repositoryUrl': 'github.com/EnFan4/dsh-token-ledger',
+      'update.repositoryOpen': '打开 GitHub 仓库',
+      'update.autoHint': '发现新版本后会自动在后台热更新，完成后自动热重启，无需跳转页面。',
+      'update.updatingShort': '更新中…',
+      'update.updating': '正在更新 v{version}…',
+      'update.restartingShort': '热重启中…',
+      'update.restarting': '更新完成，正在热重启…',
+      'update.restartedShort': '已更新并热重启',
+      'update.restarted': '已热更新到 v{version}，热重启完成',
+      'update.failedShort': '自动更新失败',
+      'update.updateFailed': '自动更新失败，已保留当前版本',
+      'update.retryHint': '可稍后再次点击「检查更新」重试。',
       'sponsor.open': '赞助',
       'sponsor.title': '赞助支持',
       'sponsor.close': '关闭赞助弹窗',
@@ -660,12 +684,32 @@ window.__ModuleLoader__.load({
       'settings.replayTour': 'Replay guide',
       'update.check': 'Check for updates',
       'update.checking': 'Checking…',
-      'update.checkTitle': 'Check npm and GitHub for a newer version',
+      'update.checkTitle': 'Check npm and GitHub and hot-update to a newer version',
       'update.upToDate': 'Up to date',
-      'update.availableTitle': 'New version v{version} is available from {source}. Click to open its page.',
+      'update.availableTitle': 'New version v{version} is available from {source}.',
       'update.currentTitle': 'Current version v{version}',
       'update.error': 'Check failed',
       'update.errorHint': 'Could not reach npm or GitHub. Please try again later.',
+      'update.panelOpen': 'Open version information panel',
+      'update.panelTitle': 'Version',
+      'update.panelLabel': 'Token ledger version and repository',
+      'update.panelClose': 'Close version panel',
+      'update.currentLabel': 'Current version',
+      'update.statusLabel': 'Update status',
+      'update.idle': 'Waiting to check',
+      'update.repository': 'GitHub repository',
+      'update.repositoryUrl': 'github.com/EnFan4/dsh-token-ledger',
+      'update.repositoryOpen': 'Open the GitHub repository',
+      'update.autoHint': 'New versions update automatically in the background, then hot-restart without leaving this page.',
+      'update.updatingShort': 'Updating…',
+      'update.updating': 'Updating to v{version}…',
+      'update.restartingShort': 'Restarting…',
+      'update.restarting': 'Update installed, hot-restarting…',
+      'update.restartedShort': 'Updated & restarted',
+      'update.restarted': 'Hot-updated to v{version} and restarted',
+      'update.failedShort': 'Auto-update failed',
+      'update.updateFailed': 'Automatic update failed; current version kept',
+      'update.retryHint': 'Click Check for updates again to retry.',
       'sponsor.open': 'Sponsor',
       'sponsor.title': 'Sponsor',
       'sponsor.close': 'Close sponsor dialog',
@@ -2852,11 +2896,12 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 .tl-root.is-motion-off .tl-tourCard { animation: none; }
 /* ===== Version badge, update check, and sponsor entry ===== */
 .tl-versionBox {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 32px;
-  padding: 0 3px 0 10px;
+  padding: 0 3px 0 4px;
   box-sizing: border-box;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 999px;
@@ -2879,6 +2924,25 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   font-variant-numeric: tabular-nums;
 }
 .tl-versionBox.has-update .tl-versionTag { color: var(--dsw-alias-label-primary); }
+.tl-versionTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 4px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.tl-versionTrigger:hover { background: color-mix(in srgb, var(--dsw-alias-label-secondary) 11%, transparent); }
+.tl-versionTrigger:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.tl-versionTrigger > .tl-icon { flex: none; color: var(--dsw-alias-label-secondary); transition: transform 0.18s ease; }
+.tl-versionTrigger[aria-expanded="true"] > .tl-icon { transform: rotate(180deg); }
 .tl-updateAvailable {
   display: inline-flex;
   align-items: center;
@@ -2889,14 +2953,12 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   background: color-mix(in srgb, var(--tl-accent) 16%, transparent);
   color: var(--tl-accent);
   font-weight: 700;
-  text-decoration: none;
   font-variant-numeric: tabular-nums;
-  transition: background 0.15s ease, transform 0.15s ease;
+  cursor: default;
 }
-.tl-updateAvailable:hover { background: color-mix(in srgb, var(--tl-accent) 25%, transparent); transform: translateY(-1px); }
-.tl-updateAvailable:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .tl-updateStatus { padding: 0 2px; color: var(--dsw-alias-label-secondary); font-size: 11px; }
-.tl-updateStatus.is-ok { color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 72%, var(--dsw-alias-label-secondary)); }
+.tl-updateStatus.is-ok { color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 80%, var(--dsw-alias-label-secondary)); font-weight: 600; }
+.tl-updateStatus.is-busy { color: var(--tl-accent); font-weight: 600; }
 .tl-updateStatus.is-error { color: var(--dsw-alias-state-warn-primary); }
 .tl-updateCheck {
   display: inline-flex;
@@ -2918,6 +2980,63 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 .tl-updateCheck:hover:not(:disabled) { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-secondary) 10%, transparent); }
 .tl-updateCheck:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .tl-updateCheck:disabled { cursor: default; opacity: 0.78; }
+/* ===== Version secondary panel ===== */
+.tl-versionPanel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 9100;
+  width: min(328px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 14px 14px 13px;
+  border-radius: 17px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 30%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 96%, transparent);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 26px 60px -26px rgba(0, 0, 0, 0.55), 0 10px 24px -14px rgba(0, 0, 0, 0.35), inset 0 1px 0 color-mix(in srgb, white 26%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  white-space: normal;
+  animation: tl-sponsorIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.tl-versionPanelHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.tl-versionPanelTitle { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--dsw-alias-label-primary); }
+.tl-versionPanelTitle > .tl-icon { flex: none; color: var(--tl-accent); }
+.tl-versionPanelClose { width: 27px; height: 27px; border-radius: 8px; }
+.tl-versionPanelRows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 11px; }
+.tl-versionPanelRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; font-size: 12.5px; line-height: 1.55; }
+.tl-versionPanelLabel { flex: none; color: var(--dsw-alias-label-secondary); }
+.tl-versionPanelValue { color: var(--dsw-alias-label-primary); font-weight: 650; font-variant-numeric: tabular-nums; }
+.tl-versionPanelStatus { min-width: 0; text-align: right; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.tl-versionPanelStatus.is-ok { color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 82%, var(--dsw-alias-label-primary)); }
+.tl-versionPanelStatus.is-busy { color: var(--tl-accent); }
+.tl-versionPanelStatus.is-error { color: var(--dsw-alias-state-warn-primary); }
+.tl-repoLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 22%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 6%, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-label-primary);
+  text-decoration: none;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.tl-repoLink:hover {
+  border-color: color-mix(in srgb, var(--tl-accent) 55%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 11%, var(--dsw-alias-bg-layer-2));
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -14px color-mix(in srgb, var(--tl-accent) 65%, transparent);
+}
+.tl-repoLink:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.tl-repoLink > .tl-icon:first-child { flex: none; color: var(--tl-accent); }
+.tl-repoLinkText { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tl-repoLinkLabel { color: var(--dsw-alias-label-primary); font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+.tl-repoLinkUrl { color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.4; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.tl-repoLinkArrow { flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--dsw-alias-label-secondary); transition: color 0.16s ease, transform 0.16s ease; }
+.tl-repoLink:hover .tl-repoLinkArrow { color: var(--tl-accent); transform: translate(1px, -1px); }
+.tl-versionPanelHint { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed color-mix(in srgb, var(--dsw-alias-border-l2) 78%, transparent); color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.6; }
 .tl-spinner.tl-inlineSpinner { width: 12px; height: 12px; border-width: 1.5px; flex: none; }
 .tl-sponsorBtn svg { flex: none; color: color-mix(in srgb, var(--tl-accent) 82%, var(--dsw-alias-label-primary)); }
 .tl-sponsorBtn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--tl-accent) 42%, var(--dsw-alias-border-l1)); }
@@ -2965,7 +3084,7 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   background: color-mix(in srgb, var(--tl-accent) 12%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 22%, transparent);
 }
-.tl-sponsorTitle { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.tl-sponsorTitle { margin: 0; font-size: 17.5px; font-weight: 700; line-height: 1.3; }
 .tl-sponsorBody {
   display: flex;
   align-items: center;
@@ -2979,29 +3098,29 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, transparent);
   text-align: center;
 }
-.tl-sponsorEmpty { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.6; }
-.tl-sponsorContent { width: 100%; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 1.7; }
+.tl-sponsorEmpty { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 13.5px; line-height: 1.6; }
+.tl-sponsorContent { width: 100%; color: var(--dsw-alias-label-primary); font-size: 13.5px; line-height: 1.7; }
 .tl-sponsorClose { flex: none; }
 .tl-sponsorTitleGroup { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.tl-sponsorByline { display: inline-flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.3; white-space: nowrap; }
+.tl-sponsorByline { display: inline-flex; align-items: center; gap: 7px; color: color-mix(in srgb, var(--dsw-alias-label-primary) 72%, var(--dsw-alias-label-secondary)); font-size: 12.5px; line-height: 1.3; white-space: nowrap; }
 .tl-sponsorBylineAvatar {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   line-height: 1;
   background: linear-gradient(135deg, var(--tl-accent), color-mix(in srgb, var(--tl-accent) 45%, #a855f7));
   box-shadow: 0 2px 6px color-mix(in srgb, var(--tl-accent) 40%, transparent);
 }
-.tl-sponsorBylineName { color: var(--dsw-alias-label-primary); font-weight: 650; letter-spacing: 0.01em; }
-.tl-sponsorBylineDot { opacity: 0.5; }
-.tl-sponsorBylineRole { color: var(--dsw-alias-label-secondary); }
+.tl-sponsorBylineName { color: var(--dsw-alias-label-primary); font-weight: 700; letter-spacing: 0.01em; }
+.tl-sponsorBylineDot { opacity: 0.65; }
+.tl-sponsorBylineRole { color: color-mix(in srgb, var(--dsw-alias-label-primary) 74%, var(--dsw-alias-label-secondary)); font-weight: 600; }
 .tl-sponsorBody.is-filled {
   flex-direction: column;
   gap: 14px;
@@ -3030,64 +3149,66 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   margin: 2px 0 0;
   max-width: 320px;
   color: var(--dsw-alias-label-primary);
-  font-size: 15.5px;
-  font-weight: 650;
+  font-size: 17.5px;
+  font-weight: 700;
   line-height: 1.65;
   letter-spacing: 0.01em;
   text-align: center;
   text-wrap: balance;
 }
-.tl-sponsorSignature { display: inline-flex; align-items: center; gap: 8px; align-self: flex-end; margin-top: -2px; padding-right: 6px; color: var(--tl-accent); font-size: 13px; font-weight: 700; letter-spacing: 0.03em; }
+.tl-sponsorSignature { display: inline-flex; align-items: center; gap: 8px; align-self: flex-end; margin-top: -2px; padding-right: 6px; color: var(--tl-accent); font-size: 14.5px; font-weight: 750; letter-spacing: 0.03em; }
 .tl-sponsorSignRule { width: 24px; height: 1.5px; border-radius: 999px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tl-accent) 65%, transparent)); }
-.tl-sponsorSignName { color: var(--tl-accent); font-weight: 700; }
+.tl-sponsorSignName { color: var(--tl-accent); font-weight: 750; }
 .tl-sponsorDisclaimer {
-  margin: 10px 2px 0 0;
-  color: var(--dsw-alias-label-secondary);
-  font-size: clamp(8.5px, 2.4vw, 10px);
-  line-height: 1.5;
+  margin: 12px 0 0;
+  color: color-mix(in srgb, var(--dsw-alias-label-primary) 46%, var(--dsw-alias-label-secondary));
+  font-size: clamp(10px, 2.8vw, 11.5px);
+  font-weight: 550;
+  line-height: 1.55;
   letter-spacing: 0.01em;
-  text-align: right;
-  white-space: nowrap;
-  opacity: 0.68;
+  text-align: center;
+  white-space: normal;
+  opacity: 0.9;
   user-select: none;
 }
 /* ===== Feedback dialog ===== */
 .tl-feedbackBtn svg { flex: none; color: var(--tl-accent); }
 .tl-feedbackBtn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--tl-accent) 42%, var(--dsw-alias-border-l1)); }
-.tl-feedbackCard { width: min(520px, calc(100vw - 32px)); padding: 20px 20px 18px; }
+.tl-feedbackCard { width: min(540px, calc(100vw - 32px)); padding: 22px 22px 20px; }
 .tl-feedbackTitleWrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .tl-feedbackIcon {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 12px;
   color: var(--tl-accent);
   background: color-mix(in srgb, var(--tl-accent) 12%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 22%, transparent);
 }
-.tl-feedbackTitleGroup { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tl-feedbackTitle { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; }
-.tl-feedbackSubtitle { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.45; }
-.tl-feedbackBody { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
-.tl-feedbackField { display: flex; flex-direction: column; gap: 7px; }
-.tl-feedbackLabel { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--dsw-alias-label-secondary); font-size: 11.5px; font-weight: 650; letter-spacing: 0.02em; }
-.tl-feedbackCounter { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; opacity: 0.8; }
-.tl-feedbackTypes { display: flex; flex-wrap: wrap; gap: 8px; }
+.tl-feedbackTitleGroup { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tl-feedbackTitle { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.tl-feedbackSubtitle { margin: 0; color: color-mix(in srgb, var(--dsw-alias-label-primary) 68%, var(--dsw-alias-label-secondary)); font-size: 13px; line-height: 1.5; }
+.tl-feedbackBody { display: flex; flex-direction: column; gap: 15px; margin-top: 17px; }
+.tl-feedbackField { display: flex; flex-direction: column; gap: 8px; }
+.tl-feedbackLabel { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: color-mix(in srgb, var(--dsw-alias-label-primary) 74%, var(--dsw-alias-label-secondary)); font-size: 13px; font-weight: 700; letter-spacing: 0.01em; }
+.tl-feedbackCounter { color: color-mix(in srgb, var(--dsw-alias-label-primary) 60%, var(--dsw-alias-label-secondary)); font-size: 12px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; opacity: 1; }
+.tl-feedbackTypes { display: flex; flex-wrap: wrap; gap: 9px; }
 .tl-feedbackTypeBtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  height: 35px;
+  padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid var(--dsw-alias-border-l1);
-  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent);
-  color: var(--dsw-alias-label-secondary);
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2) 82%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 82%, transparent);
+  color: color-mix(in srgb, var(--dsw-alias-label-primary) 76%, var(--dsw-alias-label-secondary));
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
@@ -3096,41 +3217,41 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   color: var(--tl-accent);
   border-color: color-mix(in srgb, var(--tl-accent) 52%, var(--dsw-alias-border-l1));
   background: color-mix(in srgb, var(--tl-accent) 12%, var(--dsw-alias-bg-layer-1));
-  font-weight: 650;
+  font-weight: 700;
   box-shadow: 0 4px 10px -8px color-mix(in srgb, var(--tl-accent) 55%, transparent);
 }
 .tl-feedbackTypeBtn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .tl-feedbackTextarea {
   width: 100%;
-  min-height: 118px;
+  min-height: 124px;
   resize: vertical;
-  padding: 11px 12px;
+  padding: 12px 13px;
   box-sizing: border-box;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 82%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 92%, transparent);
   color: var(--dsw-alias-label-primary);
   font: inherit;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.65;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.tl-feedbackTextarea::placeholder { color: var(--dsw-alias-label-secondary); opacity: 0.72; }
+.tl-feedbackTextarea::placeholder { color: color-mix(in srgb, var(--dsw-alias-label-primary) 56%, var(--dsw-alias-label-secondary)); opacity: 0.92; }
 .tl-feedbackTextarea:focus { border-color: color-mix(in srgb, var(--tl-accent) 58%, var(--dsw-alias-border-l1)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 12%, transparent); }
 .tl-feedbackEnv {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 11px 12px;
-  border: 1px dashed color-mix(in srgb, var(--tl-accent) 24%, var(--dsw-alias-border-l1));
+  gap: 9px;
+  padding: 12px 13px;
+  border: 1px dashed color-mix(in srgb, var(--tl-accent) 30%, var(--dsw-alias-border-l1));
   border-radius: 12px;
-  background: color-mix(in srgb, var(--tl-accent) 4%, transparent);
+  background: color-mix(in srgb, var(--tl-accent) 6%, transparent);
 }
 .tl-feedbackEnvHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.tl-feedbackEnvTitle { color: var(--dsw-alias-label-secondary); font-size: 11.5px; font-weight: 650; }
-.tl-feedbackEnvToggle { display: inline-flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-secondary); font-size: 11.5px; cursor: pointer; user-select: none; }
-.tl-feedbackEnvToggle input { accent-color: var(--tl-accent); margin: 0; width: 14px; height: 14px; cursor: pointer; }
+.tl-feedbackEnvTitle { color: color-mix(in srgb, var(--dsw-alias-label-primary) 74%, var(--dsw-alias-label-secondary)); font-size: 12.5px; font-weight: 700; }
+.tl-feedbackEnvToggle { display: inline-flex; align-items: center; gap: 6px; color: color-mix(in srgb, var(--dsw-alias-label-primary) 72%, var(--dsw-alias-label-secondary)); font-size: 12.5px; font-weight: 550; cursor: pointer; user-select: none; }
+.tl-feedbackEnvToggle input { accent-color: var(--tl-accent); margin: 0; width: 15px; height: 15px; cursor: pointer; }
 .tl-feedbackEnvText {
   width: 100%;
   min-height: 58px;
@@ -3139,42 +3260,43 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   box-sizing: border-box;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 60%, transparent);
-  color: var(--dsw-alias-label-secondary);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 74%, transparent);
+  color: color-mix(in srgb, var(--dsw-alias-label-primary) 78%, var(--dsw-alias-label-secondary));
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11.5px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.6;
   outline: none;
 }
 .tl-feedbackEnvText:focus { border-color: color-mix(in srgb, var(--tl-accent) 45%, var(--dsw-alias-border-l1)); }
-.tl-feedbackActions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.tl-feedbackActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tl-feedbackActions .tl-btn { height: 36px; padding: 0 14px; font-size: 13px; font-weight: 650; }
 .tl-feedbackSubmit { text-decoration: none; }
-.tl-feedbackSubmit.is-disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; box-shadow: none; }
+.tl-feedbackSubmit.is-disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; box-shadow: none; }
 .tl-feedbackCopy.is-copied { color: var(--dsw-alias-state-success-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, var(--dsw-alias-border-l1)); }
 .tl-feedbackCopy.is-failed { color: var(--dsw-alias-state-warn-primary); }
-.tl-feedbackGithubHint { margin: -2px 0 0; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.5; }
+.tl-feedbackGithubHint { margin: -2px 0 0; color: color-mix(in srgb, var(--dsw-alias-label-primary) 66%, var(--dsw-alias-label-secondary)); font-size: 12.5px; line-height: 1.55; }
 .tl-feedbackContact {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   margin-top: 2px;
-  padding-top: 13px;
-  border-top: 1px dashed color-mix(in srgb, var(--dsw-alias-border-l2) 75%, transparent);
+  padding-top: 14px;
+  border-top: 1px dashed color-mix(in srgb, var(--dsw-alias-border-l2) 88%, transparent);
 }
-.tl-feedbackContactTitle { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 650; letter-spacing: 0.06em; }
-.tl-feedbackContactRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.tl-feedbackContactTitle { color: color-mix(in srgb, var(--dsw-alias-label-primary) 74%, var(--dsw-alias-label-secondary)); font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; }
+.tl-feedbackContactRow { display: flex; flex-wrap: wrap; gap: 9px; }
 .tl-feedbackContactItem {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 0 11px;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 13px;
   box-sizing: border-box;
-  border: 1px solid var(--dsw-alias-border-l1);
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2) 82%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 68%, transparent);
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 82%, transparent);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
   line-height: 1;
   text-decoration: none;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
@@ -3182,13 +3304,18 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 .tl-feedbackContactItem svg { color: var(--tl-accent); flex: none; }
 a.tl-feedbackContactItem:hover { color: var(--dsw-alias-label-primary); border-color: color-mix(in srgb, var(--tl-accent) 42%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--tl-accent) 8%, var(--dsw-alias-bg-layer-2)); }
 a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
-.tl-feedbackContactLabel { color: var(--dsw-alias-label-secondary); font-weight: 600; }
-.tl-feedbackContactValue { color: var(--dsw-alias-label-primary); font-weight: 600; font-variant-numeric: tabular-nums; user-select: all; }
+.tl-feedbackContactLabel { color: color-mix(in srgb, var(--dsw-alias-label-primary) 68%, var(--dsw-alias-label-secondary)); font-weight: 650; }
+.tl-feedbackContactValue { color: var(--dsw-alias-label-primary); font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; user-select: all; }
 .tl-feedbackEmailValue { word-break: break-all; }
 .tl-root.is-motion-off .tl-versionBox,
 .tl-root.is-motion-off .tl-updateAvailable,
 .tl-root.is-motion-off .tl-updateCheck { transition: none; }
-.tl-root.is-motion-off .tl-updateAvailable:hover { transform: none; }
+.tl-root.is-motion-off .tl-versionTrigger,
+.tl-root.is-motion-off .tl-versionTrigger > .tl-icon,
+.tl-root.is-motion-off .tl-repoLink,
+.tl-root.is-motion-off .tl-repoLinkArrow { transition: none; }
+.tl-root.is-motion-off .tl-repoLink:hover { transform: none; }
+.tl-root.is-motion-off .tl-versionPanel { animation: none; }
 .tl-root.is-motion-off .tl-spinner.tl-inlineSpinner { animation: none; }
 .tl-root.is-motion-off .tl-sponsorOverlay,
 .tl-root.is-motion-off .tl-sponsorCard { animation: none; }
@@ -3851,6 +3978,10 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   background: linear-gradient(150deg, var(--tl-glass-panel-a), var(--tl-glass-panel-b));
   border-color: var(--tl-glass-border);
 }
+.tl-root.is-theme-glass .tl-versionPanel {
+  background: linear-gradient(150deg, var(--tl-glass-panel-a), var(--tl-glass-panel-b));
+  border-color: var(--tl-glass-border);
+}
 
 /* ===== Liquid glass theme (crystal clear, low blur, strong specular rim and layered soft shadows) ===== */
 .tl-root.is-theme-liquid {
@@ -4074,6 +4205,11 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   border-color: var(--tl-liquid-border);
   box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 color-mix(in srgb, white 56%, transparent);
 }
+.tl-root.is-theme-liquid .tl-versionPanel {
+  background: linear-gradient(155deg, var(--tl-liquid-panel-a), var(--tl-liquid-panel-b));
+  border-color: var(--tl-liquid-border);
+  box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 color-mix(in srgb, white 56%, transparent);
+}
 /* ===== Customisable backdrop board ===== */
 .tl-root.is-bg-aurora,
 .tl-root.is-bg-mesh,
@@ -4195,6 +4331,9 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 @media (prefers-reduced-motion: reduce) {
   .tl-spinner { animation: none; }
   .tl-sponsorOverlay, .tl-sponsorCard { animation: none; }
+  .tl-versionPanel { animation: none; }
+  .tl-versionTrigger, .tl-versionTrigger > .tl-icon, .tl-repoLink, .tl-repoLinkArrow { transition: none; }
+  .tl-repoLink:hover { transform: none; }
   .tl-sponsorFigure { transition: none; }
   .tl-sponsorFigure:hover { transform: none; }
   .tl-feedbackTypeBtn, .tl-feedbackTextarea, .tl-feedbackContactItem { transition: none; }
@@ -4556,6 +4695,52 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         return x > y ? 1 : -1;
       }
       return 0;
+    }
+
+    function readUpdateRuntimeRecord() {
+      try {
+        const raw = window.localStorage.getItem(UPDATE_RUNTIME_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeUpdateRuntimeRecord(record) {
+      try {
+        if (record) window.localStorage.setItem(UPDATE_RUNTIME_KEY, JSON.stringify(record));
+        else window.localStorage.removeItem(UPDATE_RUNTIME_KEY);
+      } catch { /* status persistence is best-effort */ }
+    }
+
+    function initialUpdateProgress() {
+      const stored = readUpdateRuntimeRecord();
+      if (!stored || typeof stored.target !== 'string' || !stored.target) {
+        return { phase: 'idle', target: '', from: '', detail: '' };
+      }
+      const stamp = Number(stored.updatedAt || stored.startedAt || 0);
+      if (stamp && (Date.now() - stamp) > UPDATE_RUNTIME_RECENT_MS) {
+        writeUpdateRuntimeRecord(null);
+        return { phase: 'idle', target: '', from: '', detail: '' };
+      }
+      const target = normalizeVersionTag(stored.target);
+      if (!target) return { phase: 'idle', target: '', from: '', detail: '' };
+      const sameVersion = target === PLUGIN_VERSION;
+      const phase = typeof stored.phase === 'string' ? stored.phase : '';
+      if (sameVersion && (phase === 'updating' || phase === 'restarting' || phase === 'restarted')) {
+        return { phase: 'restarted', target, from: stored.from || '', detail: '' };
+      }
+      if (!sameVersion && (phase === 'updating' || phase === 'restarting')) {
+        const failed = { phase: 'failed', target, from: stored.from || PLUGIN_VERSION, detail: stored.detail || '', updatedAt: Date.now() };
+        writeUpdateRuntimeRecord(failed);
+        return failed;
+      }
+      if (phase === 'failed' && compareVersions(target, PLUGIN_VERSION) > 0) {
+        return { phase: 'failed', target, from: stored.from || PLUGIN_VERSION, detail: stored.detail || '', updatedAt: stamp || undefined };
+      }
+      return { phase: 'idle', target: '', from: '', detail: '' };
     }
 
     const BG_MEDIA_DB = 'dsh-token-ledger-media';
@@ -4938,6 +5123,28 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       return svgIcon(props?.size || 12, [
         h('path', { key: 'stem', d: 'M12 19V5.4' }),
         h('path', { key: 'head', d: 'M6.4 11 12 5.4 17.6 11' }),
+      ]);
+    }
+
+    function ChevronDownIcon(props) {
+      return svgIcon(props?.size || 11, [
+        h('path', { key: 'chevron', d: 'm6.2 9.2 5.8 5.8 5.8-5.8' }),
+      ]);
+    }
+
+    function RepoIcon(props) {
+      return svgIcon(props?.size || 15, [
+        h('path', { key: 'cover', d: 'M5 5.2A2.2 2.2 0 0 1 7.2 3h11.3v15.6H7.2A2.2 2.2 0 0 0 5 20.8V5.2Z' }),
+        h('path', { key: 'spine', d: 'M5 20.8A2.2 2.2 0 0 1 7.2 18.6h11.3V21H7.2A2.2 2.2 0 0 1 5 20.8Z' }),
+        h('path', { key: 'mark', d: 'M8.5 7.2h6.2' }),
+      ]);
+    }
+
+    function ExternalIcon(props) {
+      return svgIcon(props?.size || 13, [
+        h('path', { key: 'arrow', d: 'M13.8 4.2h6v6' }),
+        h('path', { key: 'diag', d: 'M19.8 4.2 10.8 13.2' }),
+        h('path', { key: 'box', d: 'M10 6.2H6.4A2.2 2.2 0 0 0 4.2 8.4v9.2a2.2 2.2 0 0 0 2.2 2.2h9.2a2.2 2.2 0 0 0 2.2-2.2V14' }),
       ]);
     }
 
@@ -5608,6 +5815,9 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       const [tourStep, setTourStep] = useState(-1);
       const [tourBox, setTourBox] = useState(null);
       const [updateInfo, setUpdateInfo] = useState({ status: 'idle', latest: '', source: null, url: '', checkedAt: 0 });
+      const [updateProgress, setUpdateProgress] = useState(initialUpdateProgress);
+      const [versionPanelOpen, setVersionPanelOpen] = useState(false);
+      const [versionPanelBox, setVersionPanelBox] = useState(null);
       const [sponsorOpen, setSponsorOpen] = useState(false);
       const [feedbackOpen, setFeedbackOpen] = useState(false);
       const [feedbackType, setFeedbackType] = useState('bug');
@@ -5625,6 +5835,11 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       const autoTourRef = useRef({ shown: false });
       const updateAbortRef = useRef(null);
       const updateSeqRef = useRef(0);
+      const updateProgressRef = useRef(updateProgress);
+      updateProgressRef.current = updateProgress;
+      const updateInflightRef = useRef(false);
+      const versionTriggerRef = useRef(null);
+      const versionPanelRef = useRef(null);
       const sponsorCloseRef = useRef(null);
       const feedbackInputRef = useRef(null);
       const feedbackCopyTimerRef = useRef(0);
@@ -5748,9 +5963,9 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       ];
 
       useEffect(() => {
-        checkForUpdates();
+        checkForUpdates(false);
         const timer = window.setInterval(() => {
-          if (document.visibilityState !== 'hidden') checkForUpdates();
+          if (document.visibilityState !== 'hidden') checkForUpdates(false);
         }, UPDATE_CHECK_MS);
         return () => {
           window.clearInterval(timer);
@@ -5761,6 +5976,87 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           }
         };
       }, []);
+
+      useEffect(() => {
+        if (updateProgress.phase === 'restarted') {
+          writeUpdateRuntimeRecord({ phase: 'restarted', target: updateProgress.target, from: updateProgress.from || '', updatedAt: Date.now() });
+          const timer = window.setTimeout(() => {
+            setUpdateProgress(previous => previous.phase === 'restarted' ? { phase: 'idle', target: '', from: '', detail: '' } : previous);
+            writeUpdateRuntimeRecord(null);
+          }, 15000);
+          return () => window.clearTimeout(timer);
+        }
+        if (updateProgress.phase === 'restarting') {
+          const timer = window.setTimeout(() => {
+            setUpdateProgress(previous => previous.phase === 'restarting'
+              ? { phase: 'failed', target: previous.target, from: previous.from, detail: 'restart-timeout', updatedAt: Date.now() }
+              : previous);
+            writeUpdateRuntimeRecord({ phase: 'failed', target: updateProgress.target, from: updateProgress.from || '', detail: 'restart-timeout', updatedAt: Date.now() });
+          }, 20000);
+          return () => window.clearTimeout(timer);
+        }
+        if (updateProgress.phase === 'failed') {
+          const stored = readUpdateRuntimeRecord();
+          if (stored && stored.phase === 'updating' && stored.target === updateProgress.target) {
+            writeUpdateRuntimeRecord({ ...stored, phase: 'failed', failedAt: Date.now(), detail: updateProgress.detail || stored.detail || '' });
+          }
+        }
+        return undefined;
+      }, [updateProgress.phase, updateProgress.target]);
+
+      useEffect(() => {
+        if (!versionPanelOpen) return undefined;
+        let frame = 0;
+        const measure = () => {
+          const trigger = versionTriggerRef.current;
+          const panel = versionPanelRef.current;
+          if (!trigger || typeof trigger.getBoundingClientRect !== 'function') return;
+          const rect = trigger.getBoundingClientRect();
+          const vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 1280;
+          const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
+          const width = Math.min(328, vw - 24);
+          let left = rect.left + rect.width / 2 - width / 2;
+          left = Math.max(12, Math.min(vw - width - 12, left));
+          const panelHeight = panel && typeof panel.getBoundingClientRect === 'function'
+            ? (panel.getBoundingClientRect().height || 244)
+            : 244;
+          let top = rect.bottom + 8;
+          if (top + panelHeight > vh - 12) top = Math.max(12, rect.top - panelHeight - 8);
+          setVersionPanelBox({ left: left + 'px', top: top + 'px', width: width + 'px' });
+        };
+        const schedule = () => {
+          if (typeof window.requestAnimationFrame !== 'function') { measure(); return; }
+          if (frame) window.cancelAnimationFrame(frame);
+          frame = window.requestAnimationFrame(() => { frame = 0; measure(); });
+        };
+        schedule();
+        window.addEventListener('resize', schedule);
+        window.addEventListener('scroll', schedule, true);
+        const onKeyDown = event => {
+          if (event.key !== 'Escape') return;
+          if (typeof event.preventDefault === 'function') event.preventDefault();
+          setVersionPanelOpen(false);
+          setVersionPanelBox(null);
+        };
+        const onPointerDown = event => {
+          const target = event.target;
+          const panel = versionPanelRef.current;
+          const trigger = versionTriggerRef.current;
+          if (panel && typeof panel.contains === 'function' && panel.contains(target)) return;
+          if (trigger && typeof trigger.contains === 'function' && trigger.contains(target)) return;
+          setVersionPanelOpen(false);
+          setVersionPanelBox(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('mousedown', onPointerDown);
+        return () => {
+          if (frame) window.cancelAnimationFrame(frame);
+          window.removeEventListener('resize', schedule);
+          window.removeEventListener('scroll', schedule, true);
+          window.removeEventListener('keydown', onKeyDown);
+          if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('mousedown', onPointerDown);
+        };
+      }, [versionPanelOpen]);
 
       useEffect(() => {
         if (!sponsorOpen) return undefined;
@@ -5801,14 +6097,14 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       useEffect(() => {
         if (!view || autoTourRef.current.shown) return undefined;
         if (readOnboardingDone()) { autoTourRef.current.shown = true; return undefined; }
-        if (settingsOpen || metricDetail || sessionDetailId || sponsorOpen || feedbackOpen) return undefined;
+        if (settingsOpen || metricDetail || sessionDetailId || sponsorOpen || feedbackOpen || versionPanelOpen) return undefined;
         const timer = window.setTimeout(() => {
           autoTourRef.current.shown = true;
           setTourBox(null);
           setTourStep(step => (step < 0 ? 0 : step));
         }, 700);
         return () => window.clearTimeout(timer);
-      }, [view, settingsOpen, metricDetail, sessionDetailId, sponsorOpen, feedbackOpen]);
+      }, [view, settingsOpen, metricDetail, sessionDetailId, sponsorOpen, feedbackOpen, versionPanelOpen]);
 
       useEffect(() => {
         if (tourStep < 0) return undefined;
@@ -6083,6 +6379,8 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       function startTour() {
         setSettingsOpen(false);
         setConfirmReset(false);
+        setVersionPanelOpen(false);
+        setVersionPanelBox(null);
         setSponsorOpen(false);
         setFeedbackOpen(false);
         setMetricDetail(null);
@@ -6112,7 +6410,68 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         setTourStep(next);
       }
 
-      function checkForUpdates() {
+      function failHotUpdate(version, detail) {
+        updateInflightRef.current = false;
+        const failed = {
+          phase: 'failed',
+          target: version,
+          from: PLUGIN_VERSION,
+          detail: String(detail || 'update-failed'),
+          updatedAt: Date.now(),
+        };
+        writeUpdateRuntimeRecord(failed);
+        setUpdateProgress(failed);
+      }
+
+      function performHotUpdate(version) {
+        if (updateInflightRef.current) return;
+        const manager = ctx && ctx.remote && ctx.remote.pluginManager;
+        if (!manager || typeof manager.updateBundle !== 'function') {
+          failHotUpdate(version, 'plugin-manager-unavailable');
+          return;
+        }
+        updateInflightRef.current = true;
+        const started = { phase: 'updating', target: version, from: PLUGIN_VERSION, detail: '' };
+        writeUpdateRuntimeRecord({ ...started, startedAt: Date.now(), updatedAt: Date.now() });
+        setUpdateProgress(started);
+        let request;
+        try {
+          request = manager.updateBundle(PACKAGE_NAME, version);
+        } catch (error) {
+          failHotUpdate(version, error && error.message);
+          return;
+        }
+        Promise.resolve(request).then(answer => {
+          if (!answer || !answer.ok) {
+            const error = answer && answer.error;
+            failHotUpdate(version, error && (error.message || error.code) || 'update-failed');
+            return;
+          }
+          const value = answer.value;
+          const outcome = value && value.result;
+          const application = outcome && outcome.application;
+          if (application === 'failed' || application === 'cancelled') {
+            const error = outcome.error;
+            failHotUpdate(version, error && (error.diagnostic || error.code) || application);
+            return;
+          }
+          updateInflightRef.current = false;
+          const next = { phase: 'restarting', target: version, from: PLUGIN_VERSION, detail: '' };
+          writeUpdateRuntimeRecord({ ...next, updatedAt: Date.now() });
+          setUpdateProgress(next);
+        }).catch(error => failHotUpdate(version, error && error.message));
+      }
+
+      function checkForUpdates(manual) {
+        if (updateInflightRef.current) return;
+        const currentProgress = updateProgressRef.current;
+        if (currentProgress.phase === 'updating' || currentProgress.phase === 'restarting') return;
+        if (manual && (currentProgress.phase === 'failed' || currentProgress.phase === 'restarted')) {
+          const idle = { phase: 'idle', target: '', from: '', detail: '' };
+          updateProgressRef.current = idle;
+          setUpdateProgress(idle);
+          writeUpdateRuntimeRecord(null);
+        }
         if (updateAbortRef.current) {
           try { updateAbortRef.current.abort(); } catch { /* ignore */ }
         }
@@ -6152,6 +6511,13 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             if (compareVersions(candidates[index].version, best.version) > 0) best = candidates[index];
           }
           setUpdateInfo({ status: 'done', latest: best.version, source: best.source, url: best.url, checkedAt: Date.now() });
+          if (compareVersions(best.version, PLUGIN_VERSION) > 0) {
+            const phase = updateProgressRef.current.phase;
+            const retryDifferentTarget = phase === 'failed' && updateProgressRef.current.target !== best.version;
+            if (manual || (phase !== 'failed' && phase !== 'restarted') || retryDifferentTarget) {
+              performHotUpdate(best.version);
+            }
+          }
         }).catch(() => {
           if (updateSeqRef.current === seq) {
             setUpdateInfo({ status: 'error', latest: '', source: null, url: '', checkedAt: Date.now() });
@@ -6184,6 +6550,8 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         setFeedbackIncludeEnv(true);
         setFeedbackCopyState('idle');
         setFeedbackOpen(true);
+        setVersionPanelOpen(false);
+        setVersionPanelBox(null);
       }
 
       function getFeedbackTypeLabel() {
@@ -6771,33 +7139,128 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       const updateAvailable = updateInfo.status === 'done' && compareVersions(updateInfo.latest, PLUGIN_VERSION) > 0;
       const updateSourceLabel = updateInfo.source === 'github' ? 'GitHub' : 'npm';
       const updateAvailableTitle = t('update.availableTitle', { version: updateInfo.latest, source: updateSourceLabel });
-      const versionWidget = h('div', {
-        className: 'tl-versionBox' + (updateAvailable ? ' has-update' : '') + (updateInfo.status === 'checking' ? ' is-checking' : ''),
-        'data-tour': 'version',
+      const updatePhase = updateProgress.phase;
+      const hotUpdating = updatePhase === 'updating' || updatePhase === 'restarting';
+      const checkBusy = updateInfo.status === 'checking';
+      let inlineStatus = null;
+      if (updatePhase === 'updating') inlineStatus = { tone: 'busy', text: t('update.updatingShort'), title: t('update.updating', { version: updateProgress.target }) };
+      else if (updatePhase === 'restarting') inlineStatus = { tone: 'busy', text: t('update.restartingShort'), title: t('update.restarting') };
+      else if (updatePhase === 'restarted') inlineStatus = { tone: 'ok', text: t('update.restartedShort'), title: t('update.restarted', { version: updateProgress.target }) };
+      else if (updatePhase === 'failed') inlineStatus = { tone: 'error', text: t('update.failedShort'), title: t('update.updateFailed') + (updateProgress.detail ? ' (' + updateProgress.detail + ')' : '') };
+      else if (updateInfo.status === 'done' && !updateAvailable) inlineStatus = { tone: 'ok', text: t('update.upToDate'), title: t('update.currentTitle', { version: PLUGIN_VERSION }) };
+      else if (updateInfo.status === 'error') inlineStatus = { tone: 'error', text: t('update.error'), title: t('update.errorHint') };
+      let panelStatusText = t('update.idle');
+      let panelStatusTone = '';
+      let panelStatusTitle = '';
+      if (updatePhase === 'updating') { panelStatusText = t('update.updating', { version: updateProgress.target }); panelStatusTone = 'is-busy'; }
+      else if (updatePhase === 'restarting') { panelStatusText = t('update.restarting'); panelStatusTone = 'is-busy'; }
+      else if (updatePhase === 'restarted') { panelStatusText = t('update.restarted', { version: updateProgress.target }); panelStatusTone = 'is-ok'; }
+      else if (updatePhase === 'failed') { panelStatusText = t('update.updateFailed'); panelStatusTone = 'is-error'; panelStatusTitle = (updateProgress.detail ? updateProgress.detail + ' · ' : '') + t('update.retryHint'); }
+      else if (checkBusy) { panelStatusText = t('update.checking'); panelStatusTone = 'is-busy'; }
+      else if (updateAvailable) { panelStatusText = updateAvailableTitle; panelStatusTone = 'is-busy'; }
+      else if (updateInfo.status === 'done') { panelStatusText = t('update.upToDate'); panelStatusTone = 'is-ok'; }
+      else if (updateInfo.status === 'error') { panelStatusText = t('update.errorHint'); panelStatusTone = 'is-error'; }
+      const checkLabel = updatePhase === 'updating'
+        ? t('update.updatingShort')
+        : updatePhase === 'restarting'
+          ? t('update.restartingShort')
+          : checkBusy
+            ? t('update.checking')
+            : t('update.check');
+      const checkTitle = updatePhase === 'updating'
+        ? t('update.updating', { version: updateProgress.target })
+        : updatePhase === 'restarting'
+          ? t('update.restarting')
+          : checkBusy
+            ? t('update.checking')
+            : t('update.checkTitle');
+      const versionPanel = versionPanelOpen ? h('div', {
+        id: 'tl-version-panel',
+        ref: versionPanelRef,
+        className: 'tl-versionPanel',
+        role: 'dialog',
+        'aria-label': t('update.panelLabel'),
+        style: versionPanelBox || undefined,
       },
-        h('span', { className: 'tl-versionTag', title: t('update.currentTitle', { version: PLUGIN_VERSION }) }, 'v' + PLUGIN_VERSION),
-        updateAvailable ? h('a', {
-          className: 'tl-updateAvailable',
-          href: updateInfo.url,
+        h('div', { className: 'tl-versionPanelHead' },
+          h('div', { className: 'tl-versionPanelTitle' }, h(InfoIcon, { size: 15 }), h('span', null, t('update.panelTitle'))),
+          h('button', {
+            type: 'button',
+            className: 'tl-iconBtn tl-versionPanelClose',
+            'aria-label': t('update.panelClose'),
+            title: t('update.panelClose'),
+            onClick: () => { setVersionPanelOpen(false); setVersionPanelBox(null); },
+          }, h(CloseIcon, { size: 12 })),
+        ),
+        h('div', { className: 'tl-versionPanelRows' },
+          h('div', { className: 'tl-versionPanelRow' },
+            h('span', { className: 'tl-versionPanelLabel' }, t('update.currentLabel')),
+            h('span', { className: 'tl-versionPanelValue' }, 'v' + PLUGIN_VERSION),
+          ),
+          h('div', { className: 'tl-versionPanelRow' },
+            h('span', { className: 'tl-versionPanelLabel' }, t('update.statusLabel')),
+            h('span', { className: 'tl-versionPanelStatus ' + panelStatusTone, title: panelStatusTitle || undefined }, panelStatusText),
+          ),
+        ),
+        h('a', {
+          className: 'tl-repoLink',
+          href: REPOSITORY_URL,
           target: '_blank',
           rel: 'noopener noreferrer',
+          title: t('update.repositoryOpen'),
+          onClick: () => { setVersionPanelOpen(false); setVersionPanelBox(null); },
+        },
+          h(RepoIcon, { size: 17 }),
+          h('span', { className: 'tl-repoLinkText' },
+            h('span', { className: 'tl-repoLinkLabel' }, t('update.repository')),
+            h('span', { className: 'tl-repoLinkUrl' }, t('update.repositoryUrl')),
+          ),
+          h('span', { className: 'tl-repoLinkArrow', 'aria-hidden': true }, h(ExternalIcon, { size: 13 })),
+        ),
+        h('p', { className: 'tl-versionPanelHint' }, t('update.autoHint')),
+      ) : null;
+      const versionWidget = h('div', {
+        className: 'tl-versionBox' + (updateAvailable ? ' has-update' : '') + (checkBusy || hotUpdating ? ' is-checking' : ''),
+        'data-tour': 'version',
+      },
+        h('button', {
+          type: 'button',
+          ref: versionTriggerRef,
+          className: 'tl-versionTrigger',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': versionPanelOpen,
+          'aria-controls': 'tl-version-panel',
+          title: t('update.panelOpen'),
+          onClick: () => {
+            setVersionPanelOpen(open => {
+              const next = !open;
+              if (!next) setVersionPanelBox(null);
+              return next;
+            });
+          },
+        },
+          h('span', { className: 'tl-versionTag', title: t('update.currentTitle', { version: PLUGIN_VERSION }) }, 'v' + PLUGIN_VERSION),
+          h(ChevronDownIcon, { size: 11 }),
+        ),
+        updateAvailable ? h('span', {
+          className: 'tl-updateAvailable',
           title: updateAvailableTitle,
           'aria-label': updateAvailableTitle,
         }, h(ArrowUpIcon, { size: 12 }), h('span', { className: 'tl-updateVersion' }, 'v' + updateInfo.latest)) : null,
-        updateInfo.status === 'done' && !updateAvailable ? h('span', { className: 'tl-updateStatus is-ok' }, t('update.upToDate')) : null,
-        updateInfo.status === 'error' ? h('span', { className: 'tl-updateStatus is-error', title: t('update.errorHint') }, t('update.error')) : null,
+        inlineStatus ? h('span', { className: 'tl-updateStatus is-' + inlineStatus.tone, title: inlineStatus.title || undefined }, inlineStatus.text) : null,
         h('button', {
           type: 'button',
           className: 'tl-updateCheck',
-          onClick: () => checkForUpdates(),
-          disabled: updateInfo.status === 'checking',
-          'aria-label': updateInfo.status === 'checking' ? t('update.checking') : t('update.check'),
-          'aria-busy': updateInfo.status === 'checking' ? 'true' : undefined,
-          title: updateInfo.status === 'checking' ? t('update.checking') : t('update.checkTitle'),
+          onClick: () => checkForUpdates(true),
+          disabled: checkBusy || hotUpdating,
+          'aria-label': checkLabel,
+          'aria-busy': checkBusy || hotUpdating ? 'true' : undefined,
+          title: checkTitle,
         },
-          updateInfo.status === 'checking' ? h('span', { className: 'tl-spinner tl-inlineSpinner', 'aria-hidden': true }) : h(RefreshIcon, { size: 12 }),
-          h('span', null, updateInfo.status === 'checking' ? t('update.checking') : t('update.check')),
+          checkBusy || hotUpdating ? h('span', { className: 'tl-spinner tl-inlineSpinner', 'aria-hidden': true }) : h(RefreshIcon, { size: 12 }),
+          h('span', null, checkLabel),
         ),
+        versionPanel,
       );
       const header = h('header', { className: 'tl-header' },
         h('div', { className: 'tl-headerMain' },
@@ -6828,7 +7291,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             'aria-expanded': sponsorOpen,
             'aria-controls': 'tl-sponsor-dialog',
             title: t('sponsor.open'),
-            onClick: () => { setFeedbackOpen(false); setSponsorOpen(open => !open); },
+            onClick: () => { setFeedbackOpen(false); setVersionPanelOpen(false); setVersionPanelBox(null); setSponsorOpen(open => !open); },
           }, h(HeartIcon, { size: 14 }), t('sponsor.open')),
           h('button', {
             type: 'button',
@@ -9297,7 +9760,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
     }
 
     return {
-      inject: ['slots', 'locale'],
+      inject: ['slots', 'locale', 'remote', 'remote.pluginManager'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { en: EN, zh: ZH }), 'token-ledger: dictionaries');
         const t = ctx.locale.bind(NS);
