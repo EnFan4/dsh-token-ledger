@@ -11,6 +11,16 @@ window.__ModuleLoader__.load({
     const DISPLAY_KEY = 'dsh.token-ledger.display.v1';
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
+    // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
+    const PLUGIN_VERSION = '1.25.0';
+    const UPDATE_CHECK_MS = 30 * 60 * 1000;
+    const UPDATE_SOURCES = [
+      { id: 'npm', url: 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger/latest' },
+      { id: 'github', url: 'https://api.github.com/repos/EnFan4/dsh-token-ledger/releases/latest' },
+    ];
+    // Sponsor dialog body is intentionally empty for now. Replace null with text
+    // or React nodes later; the dialog shell and entry point are already wired.
+    const SPONSOR_CONTENT = null;
     const REFRESH_MS = 15000;
     const RATE_FIELDS = ['input', 'cacheRead', 'cacheWrite', 'output'];
     const TOKEN_UNITS = ['auto', 'raw', 'K', 'M', 'B', 'wan', 'yi'];
@@ -139,6 +149,18 @@ window.__ModuleLoader__.load({
       'settings.replayTourTitle': '功能引导',
       'settings.replayTourHint': '没看清？再看一遍六步简明引导。',
       'settings.replayTour': '再次查看引导',
+      'update.check': '检查更新',
+      'update.checking': '检查中…',
+      'update.checkTitle': '从 npm 或 GitHub 检查是否有新版本',
+      'update.upToDate': '已是最新',
+      'update.availableTitle': '发现新版本 v{version}，来源：{source}。点击打开新版本页面。',
+      'update.currentTitle': '当前版本 v{version}',
+      'update.error': '检查失败',
+      'update.errorHint': '暂时无法连接 npm 或 GitHub，请稍后再试。',
+      'sponsor.open': '赞助',
+      'sponsor.title': '赞助支持',
+      'sponsor.close': '关闭赞助弹窗',
+      'sponsor.empty': '赞助内容暂未填写',
       'page.refreshError': '本次刷新失败，正在显示上一次成功获取的数据。',
       'page.nav.label': '账本页面',
       'page.nav.all': '全部',
@@ -601,6 +623,18 @@ window.__ModuleLoader__.load({
       'settings.replayTourTitle': 'Feature guide',
       'settings.replayTourHint': 'Need a refresher? Replay the six-step guide.',
       'settings.replayTour': 'Replay guide',
+      'update.check': 'Check for updates',
+      'update.checking': 'Checking…',
+      'update.checkTitle': 'Check npm and GitHub for a newer version',
+      'update.upToDate': 'Up to date',
+      'update.availableTitle': 'New version v{version} is available from {source}. Click to open its page.',
+      'update.currentTitle': 'Current version v{version}',
+      'update.error': 'Check failed',
+      'update.errorHint': 'Could not reach npm or GitHub. Please try again later.',
+      'sponsor.open': 'Sponsor',
+      'sponsor.title': 'Sponsor',
+      'sponsor.close': 'Close sponsor dialog',
+      'sponsor.empty': 'Sponsor information has not been added yet.',
       'page.refreshError': 'This refresh failed; showing the last successful snapshot.',
       'page.nav.label': 'Ledger pages',
       'page.nav.all': 'All',
@@ -2713,6 +2747,145 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 .tl-root.is-motion-off .tl-tourDot,
 .tl-root.is-motion-off .tl-tourSkip { transition: none; }
 .tl-root.is-motion-off .tl-tourCard { animation: none; }
+/* ===== Version badge, update check, and sponsor entry ===== */
+.tl-versionBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 3px 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 82%, transparent);
+  color: var(--dsw-alias-label-primary);
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.tl-versionBox.has-update {
+  border-color: color-mix(in srgb, var(--tl-accent) 48%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 7%, var(--dsw-alias-bg-layer-2));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 8%, transparent);
+}
+.tl-versionTag {
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tl-versionBox.has-update .tl-versionTag { color: var(--dsw-alias-label-primary); }
+.tl-updateAvailable {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  padding: 0 7px 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tl-accent) 16%, transparent);
+  color: var(--tl-accent);
+  font-weight: 700;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.tl-updateAvailable:hover { background: color-mix(in srgb, var(--tl-accent) 25%, transparent); transform: translateY(-1px); }
+.tl-updateAvailable:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.tl-updateStatus { padding: 0 2px; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.tl-updateStatus.is-ok { color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 72%, var(--dsw-alias-label-secondary)); }
+.tl-updateStatus.is-error { color: var(--dsw-alias-state-warn-primary); }
+.tl-updateCheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.tl-updateCheck:hover:not(:disabled) { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-secondary) 10%, transparent); }
+.tl-updateCheck:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.tl-updateCheck:disabled { cursor: default; opacity: 0.78; }
+.tl-spinner.tl-inlineSpinner { width: 12px; height: 12px; border-width: 1.5px; flex: none; }
+.tl-sponsorBtn svg { flex: none; color: color-mix(in srgb, var(--tl-accent) 82%, var(--dsw-alias-label-primary)); }
+.tl-sponsorBtn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--tl-accent) 42%, var(--dsw-alias-border-l1)); }
+.tl-sponsorOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(6, 10, 20, 0.48);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: tl-tourIn 0.2s ease backwards;
+}
+.tl-sponsorCard {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 18px 18px 20px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 32%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 95%, transparent);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 30px 72px -24px rgba(0, 0, 0, 0.55), 0 12px 28px -16px rgba(0, 0, 0, 0.4), inset 0 1px 0 color-mix(in srgb, white 26%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
+  animation: tl-sponsorIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes tl-sponsorIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.tl-sponsorHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tl-sponsorTitleWrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tl-sponsorIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--tl-accent);
+  background: color-mix(in srgb, var(--tl-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 22%, transparent);
+}
+.tl-sponsorTitle { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.tl-sponsorBody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84px;
+  margin-top: 16px;
+  padding: 18px 14px;
+  box-sizing: border-box;
+  border: 1px dashed color-mix(in srgb, var(--dsw-alias-border-l2) 80%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, transparent);
+  text-align: center;
+}
+.tl-sponsorEmpty { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.6; }
+.tl-sponsorContent { width: 100%; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 1.7; }
+.tl-sponsorClose { flex: none; }
+.tl-root.is-motion-off .tl-versionBox,
+.tl-root.is-motion-off .tl-updateAvailable,
+.tl-root.is-motion-off .tl-updateCheck { transition: none; }
+.tl-root.is-motion-off .tl-updateAvailable:hover { transform: none; }
+.tl-root.is-motion-off .tl-spinner.tl-inlineSpinner { animation: none; }
+.tl-root.is-motion-off .tl-sponsorOverlay,
+.tl-root.is-motion-off .tl-sponsorCard { animation: none; }
 .tl-settingsFooter {
   display: flex;
   align-items: center;
@@ -3356,6 +3529,17 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 .tl-root.is-theme-glass .tl-segBtn.is-active {
   background: color-mix(in srgb, var(--tl-accent) 16%, var(--tl-glass-control));
 }
+.tl-root.is-theme-glass .tl-versionBox {
+  background: var(--tl-glass-control);
+  border-color: var(--tl-glass-border);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(145%);
+}
+.tl-root.is-theme-glass .tl-versionBox.has-update { border-color: color-mix(in srgb, var(--tl-accent) 56%, var(--tl-glass-border)); }
+.tl-root.is-theme-glass .tl-sponsorCard {
+  background: linear-gradient(150deg, var(--tl-glass-panel-a), var(--tl-glass-panel-b));
+  border-color: var(--tl-glass-border);
+}
 
 /* ===== Liquid glass theme (crystal clear, low blur, strong specular rim and layered soft shadows) ===== */
 .tl-root.is-theme-liquid {
@@ -3563,6 +3747,22 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   background: linear-gradient(180deg, color-mix(in srgb, var(--tl-accent) 24%, transparent), color-mix(in srgb, var(--tl-accent) 10%, transparent));
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 44%, transparent), 0 4px 10px -6px color-mix(in srgb, var(--tl-accent) 45%, transparent);
 }
+.tl-root.is-theme-liquid .tl-versionBox {
+  background: linear-gradient(155deg, var(--tl-liquid-control), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 8%, transparent));
+  border-color: var(--tl-liquid-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 42%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(10px) saturate(190%) brightness(1.04);
+}
+.tl-root.is-theme-liquid .tl-versionBox.has-update {
+  border-color: color-mix(in srgb, var(--tl-accent) 58%, var(--tl-liquid-border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 48%, transparent), 0 0 0 3px color-mix(in srgb, var(--tl-accent) 12%, transparent);
+}
+.tl-root.is-theme-liquid .tl-sponsorCard {
+  background: linear-gradient(155deg, var(--tl-liquid-panel-a), var(--tl-liquid-panel-b));
+  border-color: var(--tl-liquid-border);
+  box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 color-mix(in srgb, white 56%, transparent);
+}
 /* ===== Customisable backdrop board ===== */
 .tl-root.is-bg-aurora,
 .tl-root.is-bg-mesh,
@@ -3683,6 +3883,7 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 }
 @media (prefers-reduced-motion: reduce) {
   .tl-spinner { animation: none; }
+  .tl-sponsorOverlay, .tl-sponsorCard { animation: none; }
   .tl-btn { transition: none; }
   .tl-root .tl-settingsPanel,
   .tl-root .tl-card,
@@ -3997,6 +4198,50 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
       } catch {
         return false;
       }
+    }
+
+    function parseVersionTag(value) {
+      if (typeof value !== 'string') return null;
+      const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(value.trim());
+      if (!match) return null;
+      return {
+        major: Number(match[1]),
+        minor: Number(match[2]),
+        patch: Number(match[3]),
+        prerelease: match[4] ? match[4].split('.').filter(Boolean) : [],
+        raw: match[1] + '.' + match[2] + '.' + match[3] + (match[4] ? '-' + match[4] : ''),
+      };
+    }
+
+    function normalizeVersionTag(value) {
+      const parsed = parseVersionTag(value);
+      return parsed ? parsed.raw : null;
+    }
+
+    function compareVersions(left, right) {
+      const a = parseVersionTag(left);
+      const b = parseVersionTag(right);
+      if (!a || !b) return 0;
+      for (const key of ['major', 'minor', 'patch']) {
+        if (a[key] !== b[key]) return a[key] > b[key] ? 1 : -1;
+      }
+      if (!a.prerelease.length && !b.prerelease.length) return 0;
+      if (!a.prerelease.length) return 1;
+      if (!b.prerelease.length) return -1;
+      const length = Math.max(a.prerelease.length, b.prerelease.length);
+      for (let index = 0; index < length; index += 1) {
+        const x = a.prerelease[index];
+        const y = b.prerelease[index];
+        if (x === undefined) return -1;
+        if (y === undefined) return 1;
+        if (x === y) continue;
+        const xNum = /^\d+$/.test(x);
+        const yNum = /^\d+$/.test(y);
+        if (xNum && yNum) return Number(x) > Number(y) ? 1 : -1;
+        if (xNum !== yNum) return xNum ? -1 : 1;
+        return x > y ? 1 : -1;
+      }
+      return 0;
     }
 
     const BG_MEDIA_DB = 'dsh-token-ledger-media';
@@ -4372,6 +4617,19 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
         h('circle', { key: 'ring', cx: 12, cy: 12, r: 8.6 }),
         h('path', { key: 'hook', d: 'M9.5 9.6a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.8' }),
         h('circle', { key: 'dot', cx: 12, cy: 17, r: 0.95, fill: 'currentColor', stroke: 'none' }),
+      ]);
+    }
+
+    function ArrowUpIcon(props) {
+      return svgIcon(props?.size || 12, [
+        h('path', { key: 'stem', d: 'M12 19V5.4' }),
+        h('path', { key: 'head', d: 'M6.4 11 12 5.4 17.6 11' }),
+      ]);
+    }
+
+    function HeartIcon(props) {
+      return svgIcon(props?.size || 15, [
+        h('path', { key: 'heart', d: 'M12 20.1S4.7 15.6 4.7 10.4A4.25 4.25 0 0 1 12 7.7a4.25 4.25 0 0 1 7.3 2.7c0 5.2-7.3 9.7-7.3 9.7Z' }),
       ]);
     }
 
@@ -4997,6 +5255,8 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
       const [storageWarning, setStorageWarning] = useState(false);
       const [tourStep, setTourStep] = useState(-1);
       const [tourBox, setTourBox] = useState(null);
+      const [updateInfo, setUpdateInfo] = useState({ status: 'idle', latest: '', source: null, url: '', checkedAt: 0 });
+      const [sponsorOpen, setSponsorOpen] = useState(false);
       const runRef = useRef(null);
       const settingsButtonRef = useRef(null);
       const resetButtonRef = useRef(null);
@@ -5005,6 +5265,9 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
       const tourNextRef = useRef(null);
       const tourHelpRef = useRef(null);
       const autoTourRef = useRef({ shown: false });
+      const updateAbortRef = useRef(null);
+      const updateSeqRef = useRef(0);
+      const sponsorCloseRef = useRef(null);
       const tourSteps = [
         { id: 'welcome', selector: '.tl-header', title: t('tour.welcome.title'), body: t('tour.welcome.body') },
         { id: 'range', selector: '[data-tour="toolbar"]', title: t('tour.range.title'), body: t('tour.range.body') },
@@ -5120,16 +5383,46 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
       const overrideCount = useMemo(() => Object.keys(overrides).length, [overrides]);
 
       useEffect(() => {
+        checkForUpdates();
+        const timer = window.setInterval(() => {
+          if (document.visibilityState !== 'hidden') checkForUpdates();
+        }, UPDATE_CHECK_MS);
+        return () => {
+          window.clearInterval(timer);
+          updateSeqRef.current += 1;
+          if (updateAbortRef.current) {
+            try { updateAbortRef.current.abort(); } catch { /* ignore */ }
+            updateAbortRef.current = null;
+          }
+        };
+      }, []);
+
+      useEffect(() => {
+        if (!sponsorOpen) return undefined;
+        window.requestAnimationFrame(() => {
+          const target = sponsorCloseRef.current;
+          if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+        });
+        const onKeyDown = event => {
+          if (event.key !== 'Escape') return;
+          if (typeof event.preventDefault === 'function') event.preventDefault();
+          setSponsorOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+      }, [sponsorOpen]);
+
+      useEffect(() => {
         if (!view || autoTourRef.current.shown) return undefined;
         if (readOnboardingDone()) { autoTourRef.current.shown = true; return undefined; }
-        if (settingsOpen || metricDetail || sessionDetailId) return undefined;
+        if (settingsOpen || metricDetail || sessionDetailId || sponsorOpen) return undefined;
         const timer = window.setTimeout(() => {
           autoTourRef.current.shown = true;
           setTourBox(null);
           setTourStep(step => (step < 0 ? 0 : step));
         }, 700);
         return () => window.clearTimeout(timer);
-      }, [view, settingsOpen, metricDetail, sessionDetailId]);
+      }, [view, settingsOpen, metricDetail, sessionDetailId, sponsorOpen]);
 
       useEffect(() => {
         if (tourStep < 0) return undefined;
@@ -5404,6 +5697,7 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
       function startTour() {
         setSettingsOpen(false);
         setConfirmReset(false);
+        setSponsorOpen(false);
         setMetricDetail(null);
         setSessionDetailId(null);
         setActivePage('overview');
@@ -5429,6 +5723,53 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
         }
         setTourBox(null);
         setTourStep(next);
+      }
+
+      function checkForUpdates() {
+        if (updateAbortRef.current) {
+          try { updateAbortRef.current.abort(); } catch { /* ignore */ }
+        }
+        const seq = updateSeqRef.current + 1;
+        updateSeqRef.current = seq;
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        updateAbortRef.current = controller;
+        setUpdateInfo(previous => ({ ...previous, status: 'checking' }));
+        const readSource = async source => {
+          try {
+            const options = { method: 'GET', cache: 'no-store', headers: { accept: 'application/json' } };
+            if (controller) options.signal = controller.signal;
+            const response = await fetch(source.url, options);
+            if (!response || !response.ok) return null;
+            const json = await response.json();
+            if (!json || typeof json !== 'object') return null;
+            const rawVersion = source.id === 'npm' ? json.version : (json.tag_name || json.name);
+            const version = normalizeVersionTag(rawVersion);
+            if (!version) return null;
+            const url = source.id === 'npm'
+              ? 'https://www.npmjs.com/package/@enfan/dsh-token-ledger/v/' + version
+              : (typeof json.html_url === 'string' && json.html_url ? json.html_url : 'https://github.com/EnFan4/dsh-token-ledger/releases/tag/v' + version);
+            return { version, source: source.id, url };
+          } catch {
+            return null;
+          }
+        };
+        Promise.all(UPDATE_SOURCES.map(readSource)).then(results => {
+          if (updateSeqRef.current !== seq) return;
+          const candidates = results.filter(Boolean);
+          if (!candidates.length) {
+            setUpdateInfo({ status: 'error', latest: '', source: null, url: '', checkedAt: Date.now() });
+            return;
+          }
+          let best = candidates[0];
+          for (let index = 1; index < candidates.length; index += 1) {
+            if (compareVersions(candidates[index].version, best.version) > 0) best = candidates[index];
+          }
+          setUpdateInfo({ status: 'done', latest: best.version, source: best.source, url: best.url, checkedAt: Date.now() });
+        }).catch(() => {
+          if (updateSeqRef.current === seq) {
+            setUpdateInfo({ status: 'error', latest: '', source: null, url: '', checkedAt: Date.now() });
+          }
+        });
       }
 
       const today = todayDateString();
@@ -5935,6 +6276,37 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
         h('div', { className: 'tl-moduleGrid' }, ...Object.keys(MODULE_DEFAULTS).map(moduleOption)),
       );
 
+      const updateAvailable = updateInfo.status === 'done' && compareVersions(updateInfo.latest, PLUGIN_VERSION) > 0;
+      const updateSourceLabel = updateInfo.source === 'github' ? 'GitHub' : 'npm';
+      const updateAvailableTitle = t('update.availableTitle', { version: updateInfo.latest, source: updateSourceLabel });
+      const versionWidget = h('div', {
+        className: 'tl-versionBox' + (updateAvailable ? ' has-update' : '') + (updateInfo.status === 'checking' ? ' is-checking' : ''),
+        'data-tour': 'version',
+      },
+        h('span', { className: 'tl-versionTag', title: t('update.currentTitle', { version: PLUGIN_VERSION }) }, 'v' + PLUGIN_VERSION),
+        updateAvailable ? h('a', {
+          className: 'tl-updateAvailable',
+          href: updateInfo.url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          title: updateAvailableTitle,
+          'aria-label': updateAvailableTitle,
+        }, h(ArrowUpIcon, { size: 12 }), h('span', { className: 'tl-updateVersion' }, 'v' + updateInfo.latest)) : null,
+        updateInfo.status === 'done' && !updateAvailable ? h('span', { className: 'tl-updateStatus is-ok' }, t('update.upToDate')) : null,
+        updateInfo.status === 'error' ? h('span', { className: 'tl-updateStatus is-error', title: t('update.errorHint') }, t('update.error')) : null,
+        h('button', {
+          type: 'button',
+          className: 'tl-updateCheck',
+          onClick: () => checkForUpdates(),
+          disabled: updateInfo.status === 'checking',
+          'aria-label': updateInfo.status === 'checking' ? t('update.checking') : t('update.check'),
+          'aria-busy': updateInfo.status === 'checking' ? 'true' : undefined,
+          title: updateInfo.status === 'checking' ? t('update.checking') : t('update.checkTitle'),
+        },
+          updateInfo.status === 'checking' ? h('span', { className: 'tl-spinner tl-inlineSpinner', 'aria-hidden': true }) : h(RefreshIcon, { size: 12 }),
+          h('span', null, updateInfo.status === 'checking' ? t('update.checking') : t('update.check')),
+        ),
+      );
       const header = h('header', { className: 'tl-header' },
         h('div', null,
           h('div', { className: 'tl-eyebrow' },
@@ -5946,6 +6318,16 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
         ),
         h('div', { className: 'tl-headerActions' },
           updated ? h('span', { className: 'tl-updated', title: t('page.autoRefresh') }, t('page.updatedAuto', { time: updated })) : null,
+          versionWidget,
+          h('button', {
+            type: 'button',
+            className: 'tl-btn tl-sponsorBtn',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': sponsorOpen,
+            'aria-controls': 'tl-sponsor-dialog',
+            title: t('sponsor.open'),
+            onClick: () => setSponsorOpen(open => !open),
+          }, h(HeartIcon, { size: 14 }), t('sponsor.open')),
           h('button', {
             type: 'button',
             ref: settingsButtonRef,
@@ -8001,6 +8383,36 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
         rootStyle['--tl-bg-3'] = 'color-mix(in srgb, ' + bgA + ' 50%, ' + bgB + ')';
         rootStyle['--tl-bg-4'] = 'color-mix(in srgb, ' + bgB + ' 65%, ' + bgA + ')';
       }
+      const sponsorDialog = sponsorOpen ? h('div', {
+        className: 'tl-sponsorOverlay',
+        onClick: event => { if (event.target === event.currentTarget) setSponsorOpen(false); },
+      },
+        h('section', {
+          id: 'tl-sponsor-dialog',
+          className: 'tl-sponsorCard',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'tl-sponsor-title',
+        },
+          h('div', { className: 'tl-sponsorHead' },
+            h('div', { className: 'tl-sponsorTitleWrap' },
+              h('span', { className: 'tl-sponsorIcon', 'aria-hidden': true }, h(HeartIcon, { size: 18 })),
+              h('h2', { id: 'tl-sponsor-title', className: 'tl-sponsorTitle' }, t('sponsor.title')),
+            ),
+            h('button', {
+              type: 'button',
+              ref: sponsorCloseRef,
+              className: 'tl-iconBtn tl-sponsorClose',
+              'aria-label': t('sponsor.close'),
+              title: t('sponsor.close'),
+              onClick: () => setSponsorOpen(false),
+            }, h(CloseIcon, { size: 14 })),
+          ),
+          h('div', { className: 'tl-sponsorBody', id: 'tl-sponsor-content' },
+            SPONSOR_CONTENT ? h('div', { className: 'tl-sponsorContent' }, SPONSOR_CONTENT) : h('p', { className: 'tl-sponsorEmpty' }, t('sponsor.empty')),
+          ),
+        ),
+      ) : null;
       const activeTourStep = tourStep >= 0 && tourStep < tourSteps.length ? tourSteps[tourStep] : null;
       const tourOverlay = activeTourStep ? h('div', {
         className: 'tl-tourLayer',
@@ -8065,6 +8477,7 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
           h('span', { className: 'tl-mediaScrim' }),
         ) : null,
         h('div', { className: 'tl-inner' }, header, settingsPanel, toolbar, content),
+        sponsorDialog,
         tourOverlay,
       );
     }
