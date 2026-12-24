@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
     // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
-    const PLUGIN_VERSION = '1.25.5';
+    const PLUGIN_VERSION = '1.25.6';
     const UPDATE_CHECK_MS = 30 * 60 * 1000;
     const VERSION_CATALOG_URL = 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger';
     const AUTO_UPDATE_KEY = 'dsh.token-ledger.auto-update.v1';
@@ -28,6 +28,10 @@ window.__ModuleLoader__.load({
     ];
     // Concise, hand-written release overviews shown in the version panel.
     const VERSION_OVERVIEWS = {
+      '1.25.6': {
+        zh: '更新界面预览图，版本中心继续提供自动更新、版本概览与回退。',
+        en: 'Refreshes the interface preview image; the version center keeps automatic updates, release previews, and rollback.',
+      },
       '1.25.5': {
         zh: '修复版本中心面板被页头裁剪的问题，二级面板与更新、回退确认完整可见。',
         en: 'Fixes the version center being clipped by the header; the secondary panel and update / rollback confirmations are fully visible.',
