@@ -1,19 +1,19 @@
-# Token ledger installer for DeepSeek Harness (Windows PowerShell 5.1+ / PowerShell 7+)
+﻿# Token ledger installer for DeepSeek Harness (Windows PowerShell 5.1+ / PowerShell 7+)
 # Installs the @enfan/dsh-token-ledger package from npm into a DSH profile and enables its bundle.
 #
 # Usage:
-#   irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.25.0/install.ps1 | iex
+#   irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.25.1/install.ps1 | iex
 #
 # Optional environment overrides:
 #   $env:DSH_PROFILE          target profile name (default: current DSH_PROFILE or "desktop")
-#   $env:TOKEN_LEDGER_VERSION version to install (default: "1.25.0")
+#   $env:TOKEN_LEDGER_VERSION version to install (default: "1.25.1")
 
 $ErrorActionPreference = 'Stop'
 
 $Package = '@enfan/dsh-token-ledger'
 $Bundle = $Package
 $LegacyBundle = '@local/token-ledger'
-$TargetVersion = if ($env:TOKEN_LEDGER_VERSION) { $env:TOKEN_LEDGER_VERSION.TrimStart('v') } else { '1.25.0' }
+$TargetVersion = if ($env:TOKEN_LEDGER_VERSION) { $env:TOKEN_LEDGER_VERSION.TrimStart('v') } else { '1.25.1' }
 $Spec = "$Package@$TargetVersion"
 $Profile = if ($env:DSH_PROFILE) { $env:DSH_PROFILE } else { 'desktop' }
 
