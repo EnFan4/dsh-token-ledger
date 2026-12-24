@@ -9,6 +9,8 @@
 import { buildSessionResult, summarizeRange } from './aggregate.js'
 
 const SUMMARY_PATH = '/api/token-ledger/summary'
+const ROLLBACK_PATH = '/api/token-ledger/rollback'
+const PACKAGE_NAME = '@enfan/dsh-token-ledger'
 const READ_CONCURRENCY = 4
 
 export const inject = ['sessionQuery']
@@ -22,7 +24,43 @@ export function apply(ctx) {
       requestBody: 'buffered',
       fetch: request => ledger.handle(request),
     }), 'token-ledger: summary route')
+    scope.effect(() => scope.connection.fetch.register({
+      path: ROLLBACK_PATH,
+      methods: ['POST'],
+      requestBody: 'buffered',
+      fetch: request => ledger.rollback(request),
+    }), 'token-ledger: rollback route')
   })
+}
+
+function stableVersionParts(value) {
+  if (typeof value !== 'string') return null
+  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(value)
+  return match ? match.slice(1).map(Number) : null
+}
+
+function compareStableVersions(left, right) {
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] !== right[index]) return left[index] - right[index]
+  }
+  return 0
+}
+
+function rollbackResponse(status, payload) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+}
+
+function failureText(error, fallback = 'rollback-failed') {
+  if (error && typeof error.message === 'string' && error.message) return error.message
+  if (typeof error === 'string' && error) return error
+  return fallback
+}
+
+function changeFailed(result) {
+  return !result || result.application === 'failed' || result.application === 'cancelled'
 }
 
 export class TokenLedger {
@@ -68,6 +106,125 @@ export class TokenLedger {
         },
       })
     }
+  }
+
+  /**
+   * Roll back this bundle to an older published version.
+   *
+   * DSH's updateBundle only accepts versions newer than the installed one, so a
+   * rollback is a removal followed by an exact-version installation. The remove
+   * and install happen inside this route's own request; the running bundle is
+   * unloaded during the swap, but this handler continues in the Host process.
+   * If the target cannot be installed, the version that was removed is restored.
+   */
+  async rollback(request) {
+    if (request.method !== 'POST') {
+      return new Response('method not allowed', {
+        status: 405,
+        headers: { allow: 'POST', 'cache-control': 'no-store' },
+      })
+    }
+    let body
+    try {
+      body = await request.json()
+    } catch {
+      return rollbackResponse(400, { ok: false, error: { code: 'invalid-json', message: 'Request body must be JSON.' } })
+    }
+    const current = stableVersionParts(body && body.expectedCurrent)
+    const target = stableVersionParts(body && body.version)
+    if (!body || body.name !== PACKAGE_NAME || !current || !target) {
+      return rollbackResponse(400, { ok: false, error: { code: 'invalid-rollback-request', message: 'A package name, target version and current version are required.' } })
+    }
+    if (compareStableVersions(target, current) >= 0) {
+      return rollbackResponse(400, { ok: false, error: { code: 'invalid-rollback-target', message: 'Rollback target must be older than the current version.' } })
+    }
+    const fromVersion = body.expectedCurrent
+    const toVersion = body.version
+    const manager = typeof this.ctx.get === 'function' ? this.ctx.get('pluginManager') : undefined
+    if (!manager || typeof manager.listBundles !== 'function' || typeof manager.removeBundle !== 'function' || typeof manager.installBundle !== 'function') {
+      return rollbackResponse(503, { ok: false, error: { code: 'plugin-manager-unavailable', message: 'The DSH plugin manager is not available.' } })
+    }
+
+    let listed
+    try {
+      listed = await manager.listBundles({ names: [PACKAGE_NAME] })
+    } catch (error) {
+      return rollbackResponse(500, { ok: false, error: { code: 'rollback-preflight-failed', message: failureText(error) } })
+    }
+    const installed = Array.isArray(listed) ? listed.find(bundle => bundle && bundle.name === PACKAGE_NAME) : undefined
+    if (!installed || installed.installed !== true) {
+      return rollbackResponse(409, { ok: false, error: { code: 'rollback-not-installed', message: `${PACKAGE_NAME} is not installed in this profile.` } })
+    }
+    if (installed.version !== fromVersion) {
+      return rollbackResponse(409, {
+        ok: false,
+        error: { code: 'rollback-stale', message: `Installed version is ${String(installed.version)}, not ${fromVersion}.` },
+        installed: installed.version,
+      })
+    }
+    if (installed.readOnlyReason !== undefined || installed.removable === false) {
+      return rollbackResponse(409, { ok: false, error: { code: 'rollback-not-removable', message: 'This bundle cannot be replaced in the current profile.' } })
+    }
+
+    let removal
+    try {
+      removal = await manager.removeBundle(PACKAGE_NAME)
+    } catch (error) {
+      return rollbackResponse(502, { ok: false, error: { code: 'rollback-remove-failed', message: failureText(error) } })
+    }
+    if (changeFailed(removal)) {
+      return rollbackResponse(502, {
+        ok: false,
+        error: { code: 'rollback-remove-failed', message: failureText(removal && removal.error && (removal.error.diagnostic || removal.error.code), 'Could not remove the current version.') },
+        removal,
+      })
+    }
+
+    const installOptions = version => ({
+      enabled: true,
+      saveExact: true,
+      expected: { name: PACKAGE_NAME, version },
+    })
+    let result
+    let installError
+    try {
+      result = await manager.installBundle(`${PACKAGE_NAME}@${toVersion}`, installOptions(toVersion))
+    } catch (error) {
+      installError = error
+    }
+    if (installError !== undefined || changeFailed(result)) {
+      const message = installError !== undefined
+        ? failureText(installError)
+        : failureText(result && result.error && (result.error.diagnostic || result.error.code), 'Could not install the rollback target.')
+      let restore
+      let restoreError
+      try {
+        restore = await manager.installBundle(`${PACKAGE_NAME}@${fromVersion}`, installOptions(fromVersion))
+      } catch (error) {
+        restoreError = error
+      }
+      const restored = restoreError === undefined && !changeFailed(restore)
+      return rollbackResponse(502, {
+        ok: false,
+        error: {
+          code: restored ? 'rollback-install-failed' : 'rollback-failed-restore-failed',
+          message: restored ? message : `${message}; restoring ${fromVersion} also failed: ${failureText(restoreError || (restore && restore.error), 'unknown error')}`,
+        },
+        value: {
+          from: fromVersion,
+          to: toVersion,
+          step: 'install',
+          removed: removal,
+          result: result || null,
+          restore: restore || null,
+          restored,
+        },
+      })
+    }
+    return rollbackResponse(200, {
+      ok: true,
+      value: { from: fromVersion, to: toVersion, step: 'install', result, removed: removal },
+    })
   }
 
   async summary({ force = false, signal, mode = 'all', endDate, tzOffset = 0, timeZone } = {}) {

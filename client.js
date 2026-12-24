@@ -7,17 +7,36 @@ window.__ModuleLoader__.load({
 
     const NS = 'tokenLedger';
     const API_PATH = '/api/token-ledger/summary';
+    const ROLLBACK_PATH = '/api/token-ledger/rollback';
     const PRICING_KEY = 'dsh.token-ledger.pricing.v1';
     const DISPLAY_KEY = 'dsh.token-ledger.display.v1';
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
     // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
-    const PLUGIN_VERSION = '1.25.3';
+    const PLUGIN_VERSION = '1.25.4';
     const UPDATE_CHECK_MS = 30 * 60 * 1000;
+    const VERSION_CATALOG_URL = 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger';
+    const AUTO_UPDATE_KEY = 'dsh.token-ledger.auto-update.v1';
+    // 1.25.3 is the first published version whose automatic hot update works.
+    const HOT_UPDATE_MIN_VERSION = '1.25.3';
+    // 1.25.4 adds the auto-update switch; earlier rollback targets ignore it.
+    const ROLLBACK_AUTO_OFF_MIN_VERSION = '1.25.4';
+    const VERSION_PANEL_WIDTH = 360;
     const UPDATE_SOURCES = [
       { id: 'npm', url: 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger/latest' },
       { id: 'github', url: 'https://api.github.com/repos/EnFan4/dsh-token-ledger/releases/latest' },
     ];
+    // Concise, hand-written release overviews shown in the version panel.
+    const VERSION_OVERVIEWS = {
+      '1.25.4': {
+        zh: '版本中心：自动更新开关、历史版本概览、更新确认与一键回退。',
+        en: 'Version center: auto-update switch, release overviews, update confirmation, and one-click rollback.',
+      },
+      '1.25.3': {
+        zh: '修复自动热更新调用，并优化暗色毛玻璃与液态玻璃质感。',
+        en: 'Fixes automatic hot updates and refines dark-mode frosted and liquid glass.',
+      },
+    };
     // Sponsor dialog content. The image is embedded as a data URL so the dialog
     // works offline and inside packaged installs without an extra asset route.
     const SPONSOR_AUTHOR = 'EnFan';
@@ -161,7 +180,7 @@ window.__ModuleLoader__.load({
       'settings.replayTour': '再次查看引导',
       'update.check': '检查更新',
       'update.checking': '检查中…',
-      'update.checkTitle': '从 npm 或 GitHub 检查并自动热更新到新版本',
+      'update.checkTitle': '从 npm 或 GitHub 检查更新；开启自动更新时会自动安装新版本',
       'update.upToDate': '已是最新',
       'update.availableTitle': '发现新版本 v{version}，来源：{source}。',
       'update.currentTitle': '当前版本 v{version}',
@@ -169,7 +188,7 @@ window.__ModuleLoader__.load({
       'update.errorHint': '暂时无法连接 npm 或 GitHub，请稍后再试。',
       'update.panelOpen': '打开版本信息面板',
       'update.panelTitle': '版本信息',
-      'update.panelLabel': 'Token 账本版本与仓库',
+      'update.panelLabel': 'Token 账本版本、更新与回退',
       'update.panelClose': '关闭版本信息面板',
       'update.currentLabel': '当前版本',
       'update.statusLabel': '更新状态',
@@ -177,7 +196,7 @@ window.__ModuleLoader__.load({
       'update.repository': 'GitHub 仓库',
       'update.repositoryUrl': 'github.com/EnFan4/dsh-token-ledger',
       'update.repositoryOpen': '打开 GitHub 仓库',
-      'update.autoHint': '发现新版本后会自动在后台热更新，完成后自动热重启，无需跳转页面。',
+      'update.autoHint': '更新与回退均在后台替换版本并自动热重启，无需跳转页面，账本数据不受影响。',
       'update.updatingShort': '更新中…',
       'update.updating': '正在更新 v{version}…',
       'update.restartingShort': '热重启中…',
@@ -187,6 +206,41 @@ window.__ModuleLoader__.load({
       'update.failedShort': '自动更新失败',
       'update.updateFailed': '自动更新失败，已保留当前版本',
       'update.retryHint': '可稍后再次点击「检查更新」重试。',
+      'update.rollbackFailed': '回退失败，已保留当前版本',
+      'update.rollbackFailedShort': '回退失败',
+      'update.rollbackRetryHint': '可再次点击该历史版本重试。',
+      'update.autoUpdateLabel': '自动更新',
+      'update.autoUpdateOnHint': '发现新版本后自动后台热更新并热重启',
+      'update.autoUpdateOffHint': '已关闭，点击页头新版本号手动更新',
+      'update.manualUpdateHint': '点击手动更新到 v{version}',
+      'update.manualReadyShort': '可手动更新',
+      'update.availableOff': '发现新版本 v{version}，自动更新已关闭',
+      'update.rollingShort': '回退中…',
+      'update.rolling': '正在回退到 v{version}…',
+      'update.rolledbackShort': '已回退并热重启',
+      'update.rolledback': '已回退到 v{version}，热重启完成',
+      'update.historyTitle': '版本历史',
+      'update.historyLabel': '已发布版本列表',
+      'update.historyCount': '共 {count} 个版本',
+      'update.historyScrollHint': '共 {count} 个 · 滚轮下滑查看更多',
+      'update.historyUnavailable': '版本历史暂时无法加载，仅显示当前版本。',
+      'update.newBadge': '新版本',
+      'update.olderBadge': '历史',
+      'update.currentBadge': '当前',
+      'update.updateAction': '更新',
+      'update.rollbackAction': '回退',
+      'update.previewAction': '预览',
+      'update.versionRowTitle': '点击预览 v{version} 的版本概览',
+      'update.overviewLabel': '版本概览',
+      'update.overviewFallback': '查看 v{version} 的更新内容。',
+      'update.confirmUpdateTitle': '更新到 v{version}？',
+      'update.confirmRollbackTitle': '回退到 v{version}？',
+      'update.confirmUpdateBody': '将在后台更新并自动热重启，无需跳转页面，账本数据不受影响。',
+      'update.confirmRollbackBody': '将卸载当前版本并安装此历史版本，完成后自动热重启；为防立刻升回，回退时会关闭自动更新。',
+      'update.confirmRollbackLegacyBody': '将卸载当前版本并安装此历史版本，完成后自动热重启。该历史版本不含自动更新开关，之后的定时检查可能再次升级到最新版本。',
+      'update.cancel': '取消',
+      'update.confirmUpdateButton': '更新并热重启',
+      'update.confirmRollbackButton': '回退并热重启',
       'sponsor.open': '赞助',
       'sponsor.title': '赞助支持',
       'sponsor.close': '关闭赞助弹窗',
@@ -684,7 +738,7 @@ window.__ModuleLoader__.load({
       'settings.replayTour': 'Replay guide',
       'update.check': 'Check for updates',
       'update.checking': 'Checking…',
-      'update.checkTitle': 'Check npm and GitHub and hot-update to a newer version',
+      'update.checkTitle': 'Check npm and GitHub for updates; install automatically when auto-update is on',
       'update.upToDate': 'Up to date',
       'update.availableTitle': 'New version v{version} is available from {source}.',
       'update.currentTitle': 'Current version v{version}',
@@ -692,7 +746,7 @@ window.__ModuleLoader__.load({
       'update.errorHint': 'Could not reach npm or GitHub. Please try again later.',
       'update.panelOpen': 'Open version information panel',
       'update.panelTitle': 'Version',
-      'update.panelLabel': 'Token ledger version and repository',
+      'update.panelLabel': 'Token ledger versions, updates and rollback',
       'update.panelClose': 'Close version panel',
       'update.currentLabel': 'Current version',
       'update.statusLabel': 'Update status',
@@ -700,7 +754,7 @@ window.__ModuleLoader__.load({
       'update.repository': 'GitHub repository',
       'update.repositoryUrl': 'github.com/EnFan4/dsh-token-ledger',
       'update.repositoryOpen': 'Open the GitHub repository',
-      'update.autoHint': 'New versions update automatically in the background, then hot-restart without leaving this page.',
+      'update.autoHint': 'Updates and rollbacks replace the bundle in the background and hot-restart automatically, without leaving this page or affecting ledger data.',
       'update.updatingShort': 'Updating…',
       'update.updating': 'Updating to v{version}…',
       'update.restartingShort': 'Restarting…',
@@ -710,6 +764,41 @@ window.__ModuleLoader__.load({
       'update.failedShort': 'Auto-update failed',
       'update.updateFailed': 'Automatic update failed; current version kept',
       'update.retryHint': 'Click Check for updates again to retry.',
+      'update.rollbackFailed': 'Rollback failed; current version kept',
+      'update.rollbackFailedShort': 'Rollback failed',
+      'update.rollbackRetryHint': 'Click that historical version again to retry.',
+      'update.autoUpdateLabel': 'Auto-update',
+      'update.autoUpdateOnHint': 'Hot-update and hot-restart automatically when a new version is found',
+      'update.autoUpdateOffHint': 'Off — click the new-version badge to update manually',
+      'update.manualUpdateHint': 'Click to manually update to v{version}',
+      'update.manualReadyShort': 'Manual update ready',
+      'update.availableOff': 'v{version} is available · auto-update is off',
+      'update.rollingShort': 'Rolling back…',
+      'update.rolling': 'Rolling back to v{version}…',
+      'update.rolledbackShort': 'Rolled back & restarted',
+      'update.rolledback': 'Rolled back to v{version} and hot-restarted',
+      'update.historyTitle': 'Version history',
+      'update.historyLabel': 'Published versions',
+      'update.historyCount': '{count} versions',
+      'update.historyScrollHint': '{count} versions · scroll down for more',
+      'update.historyUnavailable': 'Version history is unavailable; showing the current version only.',
+      'update.newBadge': 'New',
+      'update.olderBadge': 'Earlier',
+      'update.currentBadge': 'Current',
+      'update.updateAction': 'Update',
+      'update.rollbackAction': 'Roll back',
+      'update.previewAction': 'Preview',
+      'update.versionRowTitle': 'Preview the release overview of v{version}',
+      'update.overviewLabel': 'Release overview',
+      'update.overviewFallback': 'See what changed in v{version}.',
+      'update.confirmUpdateTitle': 'Update to v{version}?',
+      'update.confirmRollbackTitle': 'Roll back to v{version}?',
+      'update.confirmUpdateBody': 'The update runs in the background and hot-restarts automatically, without leaving this page or affecting ledger data.',
+      'update.confirmRollbackBody': 'The current version will be removed and this historical version installed, then the plugin hot-restarts. Auto-update is turned off to prevent an immediate upgrade back.',
+      'update.confirmRollbackLegacyBody': 'The current version will be removed and this historical version installed, then the plugin hot-restarts. This earlier version has no auto-update switch, so a later scheduled check may upgrade to the latest version again.',
+      'update.cancel': 'Cancel',
+      'update.confirmUpdateButton': 'Update & restart',
+      'update.confirmRollbackButton': 'Roll back & restart',
       'sponsor.open': 'Sponsor',
       'sponsor.title': 'Sponsor',
       'sponsor.close': 'Close sponsor dialog',
@@ -2949,13 +3038,21 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   gap: 2px;
   height: 22px;
   padding: 0 7px 0 5px;
+  border: 0;
   border-radius: 999px;
   background: color-mix(in srgb, var(--tl-accent) 16%, transparent);
   color: var(--tl-accent);
+  font: inherit;
   font-weight: 700;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  cursor: default;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
+.tl-updateAvailable:hover:not(:disabled) { background: color-mix(in srgb, var(--tl-accent) 24%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tl-accent) 14%, transparent); }
+.tl-updateAvailable:active:not(:disabled) { transform: translateY(1px); }
+.tl-updateAvailable:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.tl-updateAvailable:disabled { cursor: default; opacity: 0.72; }
 .tl-updateStatus { padding: 0 2px; color: var(--dsw-alias-label-secondary); font-size: 11px; }
 .tl-updateStatus.is-ok { color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 80%, var(--dsw-alias-label-secondary)); font-weight: 600; }
 .tl-updateStatus.is-busy { color: var(--tl-accent); font-weight: 600; }
@@ -2986,7 +3083,10 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
   right: 0;
   top: calc(100% + 8px);
   z-index: 9100;
-  width: min(328px, calc(100vw - 24px));
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-sizing: border-box;
   padding: 14px 14px 13px;
   border-radius: 17px;
@@ -3037,6 +3137,184 @@ button.tl-switch:focus-visible { outline: 2px solid var(--dsw-alias-brand-primar
 .tl-repoLinkArrow { flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--dsw-alias-label-secondary); transition: color 0.16s ease, transform 0.16s ease; }
 .tl-repoLink:hover .tl-repoLinkArrow { color: var(--tl-accent); transform: translate(1px, -1px); }
 .tl-versionPanelHint { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed color-mix(in srgb, var(--dsw-alias-border-l2) 78%, transparent); color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.6; }
+.tl-versionAutoRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 11px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 18%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 5%, var(--dsw-alias-bg-layer-2));
+}
+.tl-versionAutoText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tl-versionAutoLabel { color: var(--dsw-alias-label-primary); font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+.tl-versionAutoState { color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.45; }
+.tl-versionAutoSwitch { flex: none; }
+.tl-versionAutoSwitch:disabled { opacity: 0.55; cursor: default; }
+.tl-versionHistory { margin-bottom: 11px; }
+.tl-versionHistoryHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.tl-versionHistoryTitle { color: var(--dsw-alias-label-primary); font-size: 12px; font-weight: 700; }
+.tl-versionHistoryMeta { color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.4; text-align: right; }
+.tl-versionList {
+  --tl-version-row-h: 48px;
+  --tl-version-row-gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-version-row-gap);
+  max-height: calc(var(--tl-version-row-h) * 3 + var(--tl-version-row-gap) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tl-accent) 42%, transparent) transparent;
+}
+.tl-versionList::-webkit-scrollbar { width: 5px; }
+.tl-versionList::-webkit-scrollbar-track { background: transparent; }
+.tl-versionList::-webkit-scrollbar-thumb { border-radius: 999px; background: color-mix(in srgb, var(--tl-accent) 38%, transparent); }
+.tl-versionItem {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: var(--tl-version-row-h);
+  min-height: var(--tl-version-row-h);
+  box-sizing: border-box;
+  padding: 0 9px 0 11px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 88%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 72%, transparent);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.tl-versionItem:hover {
+  border-color: color-mix(in srgb, var(--tl-accent) 46%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 7%, var(--dsw-alias-bg-layer-2));
+}
+.tl-versionItem:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.tl-versionItem.is-selected {
+  border-color: color-mix(in srgb, var(--tl-accent) 60%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 10%, var(--dsw-alias-bg-layer-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 14%, transparent);
+}
+.tl-versionItemMain { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.tl-versionItemVersion { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 750; letter-spacing: 0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tl-versionItem.is-newer .tl-versionItemVersion { color: color-mix(in srgb, var(--tl-accent) 78%, var(--dsw-alias-label-primary)); }
+.tl-versionBadge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tl-versionBadge.is-newer { background: color-mix(in srgb, var(--tl-accent) 16%, transparent); color: var(--tl-accent); }
+.tl-versionBadge.is-current { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 15%, transparent); color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 82%, var(--dsw-alias-label-primary)); }
+.tl-versionItemAction { display: inline-flex; align-items: center; gap: 1px; flex: none; color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 650; }
+.tl-versionItemAction > .tl-icon { opacity: 0.72; transition: transform 0.16s ease, opacity 0.16s ease; }
+.tl-versionItem.is-newer .tl-versionItemAction { color: var(--tl-accent); }
+.tl-versionItem:hover .tl-versionItemAction > .tl-icon { opacity: 1; transform: translateX(1px); }
+.tl-versionPreview {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 24%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 6%, var(--dsw-alias-bg-layer-1));
+  animation: tl-sponsorIn 0.16s ease backwards;
+}
+.tl-versionPreviewHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.tl-versionPreviewLabel { color: var(--tl-accent); font-size: 10px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+.tl-versionPreviewVersion { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tl-versionPreviewText { margin: 0; color: var(--dsw-alias-label-primary); font-size: 12px; font-weight: 550; line-height: 1.55; }
+.tl-versionHistoryError { margin: 7px 0 0; color: var(--dsw-alias-state-warn-primary); font-size: 11px; line-height: 1.5; }
+.tl-versionConfirmOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(6, 10, 20, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: tl-tourIn 0.2s ease backwards;
+}
+.tl-versionConfirmCard {
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px 20px 18px;
+  border-radius: 19px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 34%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 98%, transparent);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 30px 72px -28px rgba(0, 0, 0, 0.62), 0 12px 30px -16px rgba(0, 0, 0, 0.4), inset 0 1px 0 color-mix(in srgb, white 20%, transparent);
+  animation: tl-sponsorIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.tl-versionConfirmTop { display: flex; align-items: flex-start; gap: 11px; }
+.tl-versionConfirmIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tl-accent) 15%, transparent);
+  color: var(--tl-accent);
+}
+.tl-versionConfirmIcon.is-rollback { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 15%, transparent); color: var(--dsw-alias-state-warn-primary); }
+.tl-versionConfirmIcon.is-rollback > .tl-icon { transform: rotate(180deg); }
+.tl-versionConfirmHead { flex: 1; min-width: 0; }
+.tl-versionConfirmTitle { margin: 0 0 4px; color: var(--dsw-alias-label-primary); font-size: 17px; font-weight: 750; line-height: 1.35; }
+.tl-versionConfirmTransition { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tl-versionConfirmTransition strong { color: var(--tl-accent); font-weight: 750; }
+.tl-versionConfirmArrow { display: inline-flex; align-items: center; color: var(--dsw-alias-label-secondary); opacity: 0.8; }
+.tl-versionConfirmOverview {
+  margin-top: 14px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 20%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--tl-accent) 6%, var(--dsw-alias-bg-layer-2));
+}
+.tl-versionConfirmOverviewLabel { display: block; margin-bottom: 3px; color: var(--tl-accent); font-size: 10px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+.tl-versionConfirmOverviewText { margin: 0; color: var(--dsw-alias-label-primary); font-size: 12.5px; font-weight: 550; line-height: 1.55; }
+.tl-versionConfirmBody { margin: 12px 0 0; color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.65; }
+.tl-versionConfirmActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
+.tl-versionConfirmBtn { min-width: 82px; height: 36px; padding: 0 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+.tl-versionConfirmBtn.is-primary {
+  background: color-mix(in srgb, var(--tl-accent) 88%, var(--dsw-alias-bg-layer-1));
+  border-color: color-mix(in srgb, var(--tl-accent) 88%, var(--dsw-alias-bg-layer-1));
+  color: #fff;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--tl-accent) 70%, transparent);
+}
+.tl-versionConfirmBtn.is-primary:hover { background: var(--tl-accent); border-color: var(--tl-accent); color: #fff; }
+.tl-versionConfirmBtn.is-rollback {
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 84%, var(--dsw-alias-bg-layer-1));
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 84%, var(--dsw-alias-bg-layer-1));
+  color: #fff;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 65%, transparent);
+}
+.tl-versionConfirmBtn.is-rollback:hover { background: var(--dsw-alias-state-warn-primary); border-color: var(--dsw-alias-state-warn-primary); color: #fff; }
+.tl-root.is-motion-off .tl-versionItem,
+.tl-root.is-motion-off .tl-versionItemAction > .tl-icon,
+.tl-root.is-motion-off .tl-versionPreview,
+.tl-root.is-motion-off .tl-versionConfirmOverlay,
+.tl-root.is-motion-off .tl-versionConfirmCard { animation: none; transition: none; }
 .tl-spinner.tl-inlineSpinner { width: 12px; height: 12px; border-width: 1.5px; flex: none; }
 .tl-sponsorBtn svg { flex: none; color: color-mix(in srgb, var(--tl-accent) 82%, var(--dsw-alias-label-primary)); }
 .tl-sponsorBtn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--tl-accent) 42%, var(--dsw-alias-border-l1)); }
@@ -3992,6 +4270,10 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   background: linear-gradient(150deg, var(--tl-glass-panel-a), var(--tl-glass-panel-b));
   border-color: var(--tl-glass-border);
 }
+.tl-root.is-theme-glass .tl-versionConfirmCard {
+  background: linear-gradient(150deg, var(--tl-glass-panel-a), var(--tl-glass-panel-b));
+  border-color: var(--tl-glass-border);
+}
 
 
 /* Dark-mode frosted glass: deep navy base, restrained cool specular rim, heavier black depth */
@@ -4292,6 +4574,11 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   border-color: var(--tl-liquid-border);
   box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 var(--tl-liquid-panel-rim);
 }
+.tl-root.is-theme-liquid .tl-versionConfirmCard {
+  background: linear-gradient(155deg, var(--tl-liquid-panel-a), var(--tl-liquid-panel-b));
+  border-color: var(--tl-liquid-border);
+  box-shadow: var(--tl-liquid-shadow), inset 0 1px 0 var(--tl-liquid-panel-rim);
+}
 /* ===== Customisable backdrop board ===== */
 .tl-root.is-bg-aurora,
 .tl-root.is-bg-mesh,
@@ -4413,8 +4700,11 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
 @media (prefers-reduced-motion: reduce) {
   .tl-spinner { animation: none; }
   .tl-sponsorOverlay, .tl-sponsorCard { animation: none; }
-  .tl-versionPanel { animation: none; }
-  .tl-versionTrigger, .tl-versionTrigger > .tl-icon, .tl-repoLink, .tl-repoLinkArrow { transition: none; }
+.tl-versionPanel { animation: none; }
+.tl-versionTrigger, .tl-versionTrigger > .tl-icon, .tl-repoLink, .tl-repoLinkArrow { transition: none; }
+.tl-versionPreview, .tl-versionConfirmOverlay, .tl-versionConfirmCard { animation: none; }
+.tl-versionItem, .tl-versionItemAction > .tl-icon, .tl-updateAvailable { transition: none; }
+.tl-updateAvailable:active:not(:disabled), .tl-versionItem:hover .tl-versionItemAction > .tl-icon { transform: none; }
   .tl-repoLink:hover { transform: none; }
   .tl-sponsorFigure { transition: none; }
   .tl-sponsorFigure:hover { transform: none; }
@@ -4779,6 +5069,21 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       return 0;
     }
 
+    function readStoredAutoUpdate() {
+      try {
+        const raw = window.localStorage.getItem(AUTO_UPDATE_KEY);
+        return raw !== '0' && raw !== 'false';
+      } catch {
+        return true;
+      }
+    }
+
+    function writeStoredAutoUpdate(enabled) {
+      try {
+        window.localStorage.setItem(AUTO_UPDATE_KEY, enabled ? '1' : '0');
+      } catch { /* preference persistence is best-effort */ }
+    }
+
     function readUpdateRuntimeRecord() {
       try {
         const raw = window.localStorage.getItem(UPDATE_RUNTIME_KEY);
@@ -4811,16 +5116,23 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       if (!target) return { phase: 'idle', target: '', from: '', detail: '' };
       const sameVersion = target === PLUGIN_VERSION;
       const phase = typeof stored.phase === 'string' ? stored.phase : '';
-      if (sameVersion && (phase === 'updating' || phase === 'restarting' || phase === 'restarted')) {
-        return { phase: 'restarted', target, from: stored.from || '', detail: '' };
+      const action = stored.action === 'rollback' ? 'rollback' : 'update';
+      if (sameVersion && phase === 'restarted') {
+        return { phase: action === 'rollback' ? 'rolledback' : 'restarted', action, target, from: stored.from || '', detail: '' };
+      }
+      if (sameVersion && (phase === 'updating' || phase === 'restarting')) {
+        return { phase: action === 'rollback' ? 'rolledback' : 'restarted', action, target, from: stored.from || '', detail: '' };
       }
       if (!sameVersion && (phase === 'updating' || phase === 'restarting')) {
-        const failed = { phase: 'failed', target, from: stored.from || PLUGIN_VERSION, detail: stored.detail || '', updatedAt: Date.now() };
+        const failed = { phase: 'failed', action, target, from: stored.from || PLUGIN_VERSION, detail: stored.detail || '', updatedAt: Date.now() };
         writeUpdateRuntimeRecord(failed);
         return failed;
       }
+      if (phase === 'failed' && action === 'rollback' && !sameVersion) {
+        return { phase: 'failed', action, target, from: stored.from || PLUGIN_VERSION, detail: stored.detail || '', updatedAt: stamp || undefined };
+      }
       if (phase === 'failed' && compareVersions(target, PLUGIN_VERSION) > 0) {
-        return { phase: 'failed', target, from: stored.from || PLUGIN_VERSION, detail: stored.detail || '', updatedAt: stamp || undefined };
+        return { phase: 'failed', action: 'update', target, from: stored.from || PLUGIN_VERSION, detail: stored.detail || '', updatedAt: stamp || undefined };
       }
       return { phase: 'idle', target: '', from: '', detail: '' };
     }
@@ -5910,6 +6222,10 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       const [updateProgress, setUpdateProgress] = useState(initialUpdateProgress);
       const [versionPanelOpen, setVersionPanelOpen] = useState(false);
       const [versionPanelBox, setVersionPanelBox] = useState(null);
+      const [autoUpdate, setAutoUpdate] = useState(readStoredAutoUpdate);
+      const [versionCatalog, setVersionCatalog] = useState({ status: 'idle', versions: [{ version: PLUGIN_VERSION, publishedAt: '' }], checkedAt: 0 });
+      const [selectedVersion, setSelectedVersion] = useState('');
+      const [versionConfirm, setVersionConfirm] = useState(null);
       const [sponsorOpen, setSponsorOpen] = useState(false);
       const [feedbackOpen, setFeedbackOpen] = useState(false);
       const [feedbackType, setFeedbackType] = useState('bug');
@@ -5930,6 +6246,12 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       const updateProgressRef = useRef(updateProgress);
       updateProgressRef.current = updateProgress;
       const updateInflightRef = useRef(false);
+      const autoUpdateRef = useRef(autoUpdate);
+      autoUpdateRef.current = autoUpdate;
+      const versionConfirmRef = useRef(null);
+      versionConfirmRef.current = versionConfirm;
+      const versionConfirmCancelRef = useRef(null);
+      const catalogSeqRef = useRef(0);
       const versionTriggerRef = useRef(null);
       const versionPanelRef = useRef(null);
       const sponsorCloseRef = useRef(null);
@@ -6070,10 +6392,18 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       }, []);
 
       useEffect(() => {
-        if (updateProgress.phase === 'restarted') {
-          writeUpdateRuntimeRecord({ phase: 'restarted', target: updateProgress.target, from: updateProgress.from || '', updatedAt: Date.now() });
+        if (updateProgress.phase === 'restarted' || updateProgress.phase === 'rolledback') {
+          const rollback = updateProgress.phase === 'rolledback' || updateProgress.action === 'rollback';
+          writeUpdateRuntimeRecord({
+            phase: 'restarted',
+            ...(rollback ? { action: 'rollback' } : {}),
+            target: updateProgress.target,
+            from: updateProgress.from || '',
+            updatedAt: Date.now(),
+          });
+          const shownPhase = updateProgress.phase;
           const timer = window.setTimeout(() => {
-            setUpdateProgress(previous => previous.phase === 'restarted' ? { phase: 'idle', target: '', from: '', detail: '' } : previous);
+            setUpdateProgress(previous => previous.phase === shownPhase ? { phase: 'idle', target: '', from: '', detail: '' } : previous);
             writeUpdateRuntimeRecord(null);
           }, 15000);
           return () => window.clearTimeout(timer);
@@ -6106,12 +6436,12 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           const rect = trigger.getBoundingClientRect();
           const vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 1280;
           const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
-          const width = Math.min(328, vw - 24);
+          const width = Math.min(VERSION_PANEL_WIDTH, vw - 24);
           let left = rect.left + rect.width / 2 - width / 2;
           left = Math.max(12, Math.min(vw - width - 12, left));
           const panelHeight = panel && typeof panel.getBoundingClientRect === 'function'
-            ? (panel.getBoundingClientRect().height || 244)
-            : 244;
+            ? (panel.getBoundingClientRect().height || 480)
+            : 480;
           let top = rect.bottom + 8;
           if (top + panelHeight > vh - 12) top = Math.max(12, rect.top - panelHeight - 8);
           setVersionPanelBox({ left: left + 'px', top: top + 'px', width: width + 'px' });
@@ -6127,11 +6457,16 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         const onKeyDown = event => {
           if (event.key !== 'Escape') return;
           if (typeof event.preventDefault === 'function') event.preventDefault();
+          if (versionConfirmRef.current) {
+            setVersionConfirm(null);
+            return;
+          }
           setVersionPanelOpen(false);
           setVersionPanelBox(null);
         };
         const onPointerDown = event => {
           const target = event.target;
+          if (versionConfirmRef.current) return;
           const panel = versionPanelRef.current;
           const trigger = versionTriggerRef.current;
           if (panel && typeof panel.contains === 'function' && panel.contains(target)) return;
@@ -6149,6 +6484,66 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('mousedown', onPointerDown);
         };
       }, [versionPanelOpen]);
+
+      useEffect(() => {
+        if (!versionPanelOpen) {
+          catalogSeqRef.current += 1;
+          setVersionConfirm(null);
+          setSelectedVersion('');
+          return undefined;
+        }
+        const seq = catalogSeqRef.current + 1;
+        catalogSeqRef.current = seq;
+        let alive = true;
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        setVersionCatalog(previous => ({ ...previous, status: 'loading' }));
+        const options = { method: 'GET', cache: 'no-store', headers: { accept: 'application/json' } };
+        if (controller) options.signal = controller.signal;
+        fetch(VERSION_CATALOG_URL, options).then(response => {
+          if (!response || !response.ok) throw new Error('catalog-http');
+          return response.json();
+        }).then(packument => {
+          if (!alive || catalogSeqRef.current !== seq) return;
+          const rawVersions = packument && packument.versions && typeof packument.versions === 'object' ? packument.versions : null;
+          if (!rawVersions) throw new Error('catalog-invalid');
+          const times = packument.time && typeof packument.time === 'object' ? packument.time : {};
+          const versions = Object.keys(rawVersions).filter(version => {
+            if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) return false;
+            if (compareVersions(version, HOT_UPDATE_MIN_VERSION) < 0) return false;
+            return !(rawVersions[version] && rawVersions[version].deprecated);
+          }).map(version => ({
+            version,
+            publishedAt: typeof times[version] === 'string' ? times[version] : '',
+          }));
+          if (!versions.some(item => item.version === PLUGIN_VERSION)) {
+            versions.push({ version: PLUGIN_VERSION, publishedAt: typeof times[PLUGIN_VERSION] === 'string' ? times[PLUGIN_VERSION] : '' });
+          }
+          versions.sort((left, right) => compareVersions(right.version, left.version));
+          setVersionCatalog({ status: 'ready', versions, checkedAt: Date.now() });
+        }).catch(() => {
+          if (!alive || catalogSeqRef.current !== seq) return;
+          setVersionCatalog(previous => ({ ...previous, status: 'error' }));
+        });
+        return () => {
+          alive = false;
+          if (controller) {
+            try { controller.abort(); } catch { /* ignore */ }
+          }
+        };
+      }, [versionPanelOpen]);
+
+      useEffect(() => {
+        if (!versionConfirm) return undefined;
+        const frame = typeof window.requestAnimationFrame === 'function'
+          ? window.requestAnimationFrame(() => {
+            const target = versionConfirmCancelRef.current;
+            if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+          })
+          : 0;
+        return () => {
+          if (frame && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(frame);
+        };
+      }, [versionConfirm]);
 
       useEffect(() => {
         if (!sponsorOpen) return undefined;
@@ -6506,6 +6901,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         updateInflightRef.current = false;
         const failed = {
           phase: 'failed',
+          action: 'update',
           target: version,
           from: PLUGIN_VERSION,
           detail: String(detail || 'update-failed'),
@@ -6523,7 +6919,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           return;
         }
         updateInflightRef.current = true;
-        const started = { phase: 'updating', target: version, from: PLUGIN_VERSION, detail: '' };
+        const started = { phase: 'updating', action: 'update', target: version, from: PLUGIN_VERSION, detail: '' };
         writeUpdateRuntimeRecord({ ...started, startedAt: Date.now(), updatedAt: Date.now() });
         setUpdateProgress(started);
         let request;
@@ -6548,17 +6944,111 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             return;
           }
           updateInflightRef.current = false;
-          const next = { phase: 'restarting', target: version, from: PLUGIN_VERSION, detail: '' };
+          const next = { phase: 'restarting', action: 'update', target: version, from: PLUGIN_VERSION, detail: '' };
           writeUpdateRuntimeRecord({ ...next, updatedAt: Date.now() });
           setUpdateProgress(next);
         }).catch(error => failHotUpdate(version, error && error.message));
       }
 
+      function failRollback(version, previousAuto, error, definitive) {
+        updateInflightRef.current = false;
+        if (definitive) {
+          const restoreAuto = Boolean(previousAuto);
+          autoUpdateRef.current = restoreAuto;
+          setAutoUpdate(restoreAuto);
+          writeStoredAutoUpdate(restoreAuto);
+          const failed = {
+            phase: 'failed',
+            action: 'rollback',
+            target: version,
+            from: PLUGIN_VERSION,
+            detail: String(error && error.message || error || 'rollback-failed'),
+            updatedAt: Date.now(),
+          };
+          writeUpdateRuntimeRecord(failed);
+        }
+        const failed = {
+          phase: 'failed',
+          action: 'rollback',
+          target: version,
+          from: PLUGIN_VERSION,
+          detail: String(error && error.message || error || 'rollback-failed'),
+        };
+        updateProgressRef.current = failed;
+        setUpdateProgress(failed);
+      }
+
+      function performRollback(version) {
+        if (updateInflightRef.current) return;
+        if (compareVersions(version, PLUGIN_VERSION) >= 0) return;
+        if (typeof fetch !== 'function') {
+          failRollback(version, autoUpdateRef.current, new Error('rollback-request-unavailable'), true);
+          return;
+        }
+        const previousAuto = autoUpdateRef.current;
+        // Rollback is a deliberate downgrade: keep automatic updates off so a
+        // rollback-capable target does not immediately upgrade back.
+        autoUpdateRef.current = false;
+        setAutoUpdate(false);
+        writeStoredAutoUpdate(false);
+        updateInflightRef.current = true;
+        // Use the same record shape that 1.25.3 already understands after its
+        // module loads, so rolling back to it shows a clean restart instead of
+        // immediately trying to reinstall the newer version.
+        writeUpdateRuntimeRecord({
+          phase: 'restarted',
+          action: 'rollback',
+          target: version,
+          from: PLUGIN_VERSION,
+          updatedAt: Date.now(),
+        });
+        const rolling = { phase: 'rolling', action: 'rollback', target: version, from: PLUGIN_VERSION, detail: '' };
+        updateProgressRef.current = rolling;
+        setUpdateProgress(rolling);
+        let request;
+        try {
+          request = fetch(ROLLBACK_PATH, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name: PACKAGE_NAME, version, expectedCurrent: PLUGIN_VERSION }),
+            keepalive: true,
+          });
+        } catch (error) {
+          failRollback(version, previousAuto, error, false);
+          return;
+        }
+        Promise.resolve(request).then(async response => {
+          let answer = null;
+          try { answer = await response.json(); } catch { answer = null; }
+          if (!response.ok || !answer || !answer.ok) {
+            const error = new Error(answer && answer.error && answer.error.message || ('rollback-http-' + String(response.status || 'error')));
+            error.definitive = true;
+            throw error;
+          }
+          return answer;
+        }).then(() => {
+          updateInflightRef.current = false;
+          const done = { phase: 'rolledback', action: 'rollback', target: version, from: PLUGIN_VERSION, detail: '' };
+          updateProgressRef.current = done;
+          setUpdateProgress(done);
+        }).catch(error => failRollback(version, previousAuto, error, Boolean(error && error.definitive)));
+      }
+
+      function handleAutoUpdateChange() {
+        const phase = updateProgressRef.current.phase;
+        if (phase === 'updating' || phase === 'restarting' || phase === 'rolling') return;
+        const next = !autoUpdateRef.current;
+        autoUpdateRef.current = next;
+        setAutoUpdate(next);
+        writeStoredAutoUpdate(next);
+        if (next) checkForUpdates(true);
+      }
+
       function checkForUpdates(manual) {
         if (updateInflightRef.current) return;
         const currentProgress = updateProgressRef.current;
-        if (currentProgress.phase === 'updating' || currentProgress.phase === 'restarting') return;
-        if (manual && (currentProgress.phase === 'failed' || currentProgress.phase === 'restarted')) {
+        if (currentProgress.phase === 'updating' || currentProgress.phase === 'restarting' || currentProgress.phase === 'rolling') return;
+        if (manual && (currentProgress.phase === 'failed' || currentProgress.phase === 'restarted' || currentProgress.phase === 'rolledback')) {
           const idle = { phase: 'idle', target: '', from: '', detail: '' };
           updateProgressRef.current = idle;
           setUpdateProgress(idle);
@@ -6603,10 +7093,10 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             if (compareVersions(candidates[index].version, best.version) > 0) best = candidates[index];
           }
           setUpdateInfo({ status: 'done', latest: best.version, source: best.source, url: best.url, checkedAt: Date.now() });
-          if (compareVersions(best.version, PLUGIN_VERSION) > 0) {
+          if (compareVersions(best.version, PLUGIN_VERSION) > 0 && autoUpdateRef.current) {
             const phase = updateProgressRef.current.phase;
             const retryDifferentTarget = phase === 'failed' && updateProgressRef.current.target !== best.version;
-            if (manual || (phase !== 'failed' && phase !== 'restarted') || retryDifferentTarget) {
+            if (manual || (phase !== 'failed' && phase !== 'restarted' && phase !== 'rolledback') || retryDifferentTarget) {
               performHotUpdate(best.version);
             }
           }
@@ -6615,6 +7105,32 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             setUpdateInfo({ status: 'error', latest: '', source: null, url: '', checkedAt: Date.now() });
           }
         });
+      }
+
+      function versionOverview(version) {
+        const entry = VERSION_OVERVIEWS[version];
+        if (!entry) return t('update.overviewFallback', { version });
+        return String(locale || '').toLowerCase().startsWith('zh') ? entry.zh : entry.en;
+      }
+
+      function chooseVersion(version) {
+        setSelectedVersion(version);
+        const relation = compareVersions(version, PLUGIN_VERSION);
+        if (relation === 0) return;
+        const phase = updateProgressRef.current.phase;
+        if (phase === 'updating' || phase === 'restarting' || phase === 'rolling') return;
+        setVersionConfirm({ version, kind: relation > 0 ? 'update' : 'rollback' });
+      }
+
+      function confirmVersionAction() {
+        const pending = versionConfirmRef.current;
+        if (!pending) return;
+        const phase = updateProgressRef.current.phase;
+        if (phase === 'updating' || phase === 'restarting' || phase === 'rolling') return;
+        setVersionConfirm(null);
+        setSelectedVersion(pending.version);
+        if (pending.kind === 'update') performHotUpdate(pending.version);
+        else performRollback(pending.version);
       }
 
       function openFeedback() {
@@ -7232,13 +7748,18 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       const updateSourceLabel = updateInfo.source === 'github' ? 'GitHub' : 'npm';
       const updateAvailableTitle = t('update.availableTitle', { version: updateInfo.latest, source: updateSourceLabel });
       const updatePhase = updateProgress.phase;
-      const hotUpdating = updatePhase === 'updating' || updatePhase === 'restarting';
+      const hotUpdating = updatePhase === 'updating' || updatePhase === 'restarting' || updatePhase === 'rolling';
+      const rollbackAction = updateProgress.action === 'rollback' || updatePhase === 'rolling' || updatePhase === 'rolledback';
       const checkBusy = updateInfo.status === 'checking';
       let inlineStatus = null;
       if (updatePhase === 'updating') inlineStatus = { tone: 'busy', text: t('update.updatingShort'), title: t('update.updating', { version: updateProgress.target }) };
       else if (updatePhase === 'restarting') inlineStatus = { tone: 'busy', text: t('update.restartingShort'), title: t('update.restarting') };
+      else if (updatePhase === 'rolling') inlineStatus = { tone: 'busy', text: t('update.rollingShort'), title: t('update.rolling', { version: updateProgress.target }) };
       else if (updatePhase === 'restarted') inlineStatus = { tone: 'ok', text: t('update.restartedShort'), title: t('update.restarted', { version: updateProgress.target }) };
+      else if (updatePhase === 'rolledback') inlineStatus = { tone: 'ok', text: t('update.rolledbackShort'), title: t('update.rolledback', { version: updateProgress.target }) };
+      else if (updatePhase === 'failed' && rollbackAction) inlineStatus = { tone: 'error', text: t('update.rollbackFailedShort'), title: t('update.rollbackFailed') + (updateProgress.detail ? ' (' + updateProgress.detail + ')' : '') };
       else if (updatePhase === 'failed') inlineStatus = { tone: 'error', text: t('update.failedShort'), title: t('update.updateFailed') + (updateProgress.detail ? ' (' + updateProgress.detail + ')' : '') };
+      else if (updateInfo.status === 'done' && updateAvailable && !autoUpdate) inlineStatus = { tone: 'busy', text: t('update.manualReadyShort'), title: t('update.manualUpdateHint', { version: updateInfo.latest }) };
       else if (updateInfo.status === 'done' && !updateAvailable) inlineStatus = { tone: 'ok', text: t('update.upToDate'), title: t('update.currentTitle', { version: PLUGIN_VERSION }) };
       else if (updateInfo.status === 'error') inlineStatus = { tone: 'error', text: t('update.error'), title: t('update.errorHint') };
       let panelStatusText = t('update.idle');
@@ -7246,26 +7767,43 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       let panelStatusTitle = '';
       if (updatePhase === 'updating') { panelStatusText = t('update.updating', { version: updateProgress.target }); panelStatusTone = 'is-busy'; }
       else if (updatePhase === 'restarting') { panelStatusText = t('update.restarting'); panelStatusTone = 'is-busy'; }
+      else if (updatePhase === 'rolling') { panelStatusText = t('update.rolling', { version: updateProgress.target }); panelStatusTone = 'is-busy'; }
       else if (updatePhase === 'restarted') { panelStatusText = t('update.restarted', { version: updateProgress.target }); panelStatusTone = 'is-ok'; }
-      else if (updatePhase === 'failed') { panelStatusText = t('update.updateFailed'); panelStatusTone = 'is-error'; panelStatusTitle = (updateProgress.detail ? updateProgress.detail + ' · ' : '') + t('update.retryHint'); }
+      else if (updatePhase === 'rolledback') { panelStatusText = t('update.rolledback', { version: updateProgress.target }); panelStatusTone = 'is-ok'; }
+      else if (updatePhase === 'failed') {
+        panelStatusText = rollbackAction ? t('update.rollbackFailed') : t('update.updateFailed');
+        panelStatusTone = 'is-error';
+        panelStatusTitle = (updateProgress.detail ? updateProgress.detail + ' · ' : '') + t(rollbackAction ? 'update.rollbackRetryHint' : 'update.retryHint');
+      }
       else if (checkBusy) { panelStatusText = t('update.checking'); panelStatusTone = 'is-busy'; }
-      else if (updateAvailable) { panelStatusText = updateAvailableTitle; panelStatusTone = 'is-busy'; }
+      else if (updateAvailable && autoUpdate) { panelStatusText = updateAvailableTitle; panelStatusTone = 'is-busy'; }
+      else if (updateAvailable) { panelStatusText = t('update.availableOff', { version: updateInfo.latest }); panelStatusTone = 'is-busy'; }
       else if (updateInfo.status === 'done') { panelStatusText = t('update.upToDate'); panelStatusTone = 'is-ok'; }
       else if (updateInfo.status === 'error') { panelStatusText = t('update.errorHint'); panelStatusTone = 'is-error'; }
       const checkLabel = updatePhase === 'updating'
         ? t('update.updatingShort')
         : updatePhase === 'restarting'
           ? t('update.restartingShort')
-          : checkBusy
-            ? t('update.checking')
-            : t('update.check');
+          : updatePhase === 'rolling'
+            ? t('update.rollingShort')
+            : checkBusy
+              ? t('update.checking')
+              : t('update.check');
       const checkTitle = updatePhase === 'updating'
         ? t('update.updating', { version: updateProgress.target })
         : updatePhase === 'restarting'
           ? t('update.restarting')
-          : checkBusy
-            ? t('update.checking')
-            : t('update.checkTitle');
+          : updatePhase === 'rolling'
+            ? t('update.rolling', { version: updateProgress.target })
+            : checkBusy
+              ? t('update.checking')
+              : t('update.checkTitle');
+      const versionItems = versionCatalog.versions;
+      const selectedVersionItem = versionItems.find(item => item.version === selectedVersion);
+      const selectedVersionDate = selectedVersionItem && selectedVersionItem.publishedAt ? String(selectedVersionItem.publishedAt).slice(0, 10) : '';
+      const historyMeta = versionItems.length > 3
+        ? t('update.historyScrollHint', { count: versionItems.length })
+        : t('update.historyCount', { count: versionItems.length });
       const versionPanel = versionPanelOpen ? h('div', {
         id: 'tl-version-panel',
         ref: versionPanelRef,
@@ -7293,6 +7831,64 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             h('span', { className: 'tl-versionPanelLabel' }, t('update.statusLabel')),
             h('span', { className: 'tl-versionPanelStatus ' + panelStatusTone, title: panelStatusTitle || undefined }, panelStatusText),
           ),
+        ),
+        h('div', { className: 'tl-versionAutoRow' },
+          h('span', { className: 'tl-versionAutoText' },
+            h('span', { className: 'tl-versionAutoLabel' }, t('update.autoUpdateLabel')),
+            h('span', { className: 'tl-versionAutoState' }, autoUpdate ? t('update.autoUpdateOnHint') : t('update.autoUpdateOffHint')),
+          ),
+          h('button', {
+            type: 'button',
+            role: 'switch',
+            className: 'tl-switch tl-versionAutoSwitch' + (autoUpdate ? ' is-on' : ''),
+            'aria-checked': autoUpdate ? 'true' : 'false',
+            'aria-label': t('update.autoUpdateLabel'),
+            title: autoUpdate ? t('update.autoUpdateOnHint') : t('update.autoUpdateOffHint'),
+            disabled: hotUpdating,
+            onClick: handleAutoUpdateChange,
+          }, h('span', { className: 'tl-switchTrack', 'aria-hidden': true }, h('span', { className: 'tl-switchKnob' }))),
+        ),
+        h('div', { className: 'tl-versionHistory' },
+          h('div', { className: 'tl-versionHistoryHead' },
+            h('span', { className: 'tl-versionHistoryTitle' }, t('update.historyTitle')),
+            h('span', { className: 'tl-versionHistoryMeta' }, historyMeta),
+          ),
+          h('div', {
+            className: 'tl-versionList',
+            role: 'listbox',
+            'aria-label': t('update.historyLabel'),
+            'data-version-count': String(versionItems.length),
+            'data-visible-count': '3',
+          }, ...versionItems.map(item => {
+            const relation = compareVersions(item.version, PLUGIN_VERSION);
+            const kind = relation > 0 ? 'newer' : (relation < 0 ? 'older' : 'current');
+            const badge = kind === 'newer' ? t('update.newBadge') : (kind === 'older' ? t('update.olderBadge') : t('update.currentBadge'));
+            const actionText = kind === 'newer' ? t('update.updateAction') : (kind === 'older' ? t('update.rollbackAction') : t('update.previewAction'));
+            return h('button', {
+              key: item.version,
+              type: 'button',
+              role: 'option',
+              'aria-selected': selectedVersion === item.version ? 'true' : 'false',
+              'data-version': item.version,
+              className: 'tl-versionItem is-' + kind + (selectedVersion === item.version ? ' is-selected' : ''),
+              title: t('update.versionRowTitle', { version: item.version }),
+              onClick: () => chooseVersion(item.version),
+            },
+              h('span', { className: 'tl-versionItemMain' },
+                h('span', { className: 'tl-versionItemVersion' }, 'v' + item.version),
+                h('span', { className: 'tl-versionBadge is-' + kind }, badge),
+              ),
+              h('span', { className: 'tl-versionItemAction' }, actionText, h(ChevronRightIcon, { size: 12 })),
+            );
+          })),
+          selectedVersion ? h('div', { className: 'tl-versionPreview', role: 'status', 'data-preview-version': selectedVersion },
+            h('div', { className: 'tl-versionPreviewHead' },
+              h('span', { className: 'tl-versionPreviewLabel' }, t('update.overviewLabel')),
+              h('span', { className: 'tl-versionPreviewVersion' }, 'v' + selectedVersion + (selectedVersionDate ? ' · ' + selectedVersionDate : '')),
+            ),
+            h('p', { className: 'tl-versionPreviewText' }, versionOverview(selectedVersion)),
+          ) : null,
+          versionCatalog.status === 'error' ? h('p', { className: 'tl-versionHistoryError' }, t('update.historyUnavailable')) : null,
         ),
         h('a', {
           className: 'tl-repoLink',
@@ -7334,10 +7930,13 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           h('span', { className: 'tl-versionTag', title: t('update.currentTitle', { version: PLUGIN_VERSION }) }, 'v' + PLUGIN_VERSION),
           h(ChevronDownIcon, { size: 11 }),
         ),
-        updateAvailable ? h('span', {
+        updateAvailable ? h('button', {
+          type: 'button',
           className: 'tl-updateAvailable',
-          title: updateAvailableTitle,
-          'aria-label': updateAvailableTitle,
+          title: autoUpdate ? updateAvailableTitle : t('update.manualUpdateHint', { version: updateInfo.latest }),
+          'aria-label': autoUpdate ? updateAvailableTitle : t('update.manualUpdateHint', { version: updateInfo.latest }),
+          disabled: hotUpdating || checkBusy,
+          onClick: () => performHotUpdate(updateInfo.latest),
         }, h(ArrowUpIcon, { size: 12 }), h('span', { className: 'tl-updateVersion' }, 'v' + updateInfo.latest)) : null,
         inlineStatus ? h('span', { className: 'tl-updateStatus is-' + inlineStatus.tone, title: inlineStatus.title || undefined }, inlineStatus.text) : null,
         h('button', {
@@ -9673,6 +10272,53 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           ),
         ),
       ) : null;
+      const confirmRollback = Boolean(versionConfirm && versionConfirm.kind === 'rollback');
+      const versionConfirmDialog = versionConfirm ? h('div', {
+        className: 'tl-versionConfirmOverlay',
+        role: 'presentation',
+        onClick: event => {
+          if (event && event.target === event.currentTarget) setVersionConfirm(null);
+        },
+      },
+        h('div', {
+          className: 'tl-versionConfirmCard',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'tl-version-confirm-title',
+        },
+          h('div', { className: 'tl-versionConfirmTop' },
+            h('span', { className: 'tl-versionConfirmIcon' + (confirmRollback ? ' is-rollback' : ''), 'aria-hidden': true }, h(ArrowUpIcon, { size: 19 })),
+            h('div', { className: 'tl-versionConfirmHead' },
+              h('h3', { id: 'tl-version-confirm-title', className: 'tl-versionConfirmTitle' }, t(confirmRollback ? 'update.confirmRollbackTitle' : 'update.confirmUpdateTitle', { version: versionConfirm.version })),
+              h('p', { className: 'tl-versionConfirmTransition' },
+                h('span', null, 'v' + PLUGIN_VERSION),
+                h('span', { className: 'tl-versionConfirmArrow', 'aria-hidden': true }, h(ChevronRightIcon, { size: 13 })),
+                h('strong', null, 'v' + versionConfirm.version),
+              ),
+            ),
+          ),
+          h('div', { className: 'tl-versionConfirmOverview' },
+            h('span', { className: 'tl-versionConfirmOverviewLabel' }, t('update.overviewLabel')),
+            h('p', { className: 'tl-versionConfirmOverviewText' }, versionOverview(versionConfirm.version)),
+          ),
+          h('p', { className: 'tl-versionConfirmBody' }, t(confirmRollback
+            ? (compareVersions(versionConfirm.version, ROLLBACK_AUTO_OFF_MIN_VERSION) < 0 ? 'update.confirmRollbackLegacyBody' : 'update.confirmRollbackBody')
+            : 'update.confirmUpdateBody')),
+          h('div', { className: 'tl-versionConfirmActions' },
+            h('button', {
+              type: 'button',
+              ref: versionConfirmCancelRef,
+              className: 'tl-btn tl-versionConfirmBtn',
+              onClick: () => setVersionConfirm(null),
+            }, t('update.cancel')),
+            h('button', {
+              type: 'button',
+              className: 'tl-btn tl-versionConfirmBtn ' + (confirmRollback ? 'is-rollback' : 'is-primary'),
+              onClick: confirmVersionAction,
+            }, t(confirmRollback ? 'update.confirmRollbackButton' : 'update.confirmUpdateButton')),
+          ),
+        ),
+      ) : null;
       return h('div', {
         className: rootClass,
         style: rootStyle,
@@ -9698,6 +10344,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         h('div', { className: 'tl-inner' }, header, settingsPanel, toolbar, content),
         sponsorDialog,
         feedbackDialog,
+        versionConfirmDialog,
         tourOverlay,
       );
     }
