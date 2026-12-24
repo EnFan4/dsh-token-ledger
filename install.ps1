@@ -2,7 +2,7 @@
 # Installs @local/token-ledger from GitHub into a DSH profile and enables its bundle.
 #
 # Usage:
-#   irm https://raw.githubusercontent.com/EnFan4/dsh-token-ledger/main/install.ps1 | iex
+#   irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.23.0/install.ps1 | iex
 #
 # Optional environment overrides:
 #   $env:DSH_PROFILE        target profile name (default: current DSH_PROFILE or "desktop")

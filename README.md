@@ -72,7 +72,7 @@
 在 PowerShell 中粘贴这一行：
 
 ```powershell
-irm https://raw.githubusercontent.com/EnFan4/dsh-token-ledger/main/install.ps1 | iex
+irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.23.0/install.ps1 | iex
 ```
 
 脚本会自动完成全部步骤：定位 `desktop` profile（或 `DSH_PROFILE` 指定的 profile）→ 调用 DSH 自带的 Node / pnpm 从 GitHub 标签 `v1.23.0` 安装 `@local/token-ledger` → 启用 bundle → 校验安装结果。它会信任系统证书库以兼容本地加速器 / 代理，遇到网络抖动最多重试 3 次，并在修改前把 profile 的 `package.json` 与 `pnpm-lock.yaml` 备份到 `%TEMP%\dsh-token-ledger-install-<时间>`。已安装且启用时重复执行不会做任何改动。需要本机装有 Git；若 Git 不在 PATH 但装在默认位置，脚本会自动补上。安装完成后刷新或重新打开 Harness，侧边栏即可看到「Token 账本」。
@@ -152,7 +152,7 @@ Requires DeepSeek Harness `^0.3.0-rc.4`. No build step; plain JavaScript.
 Paste this into PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/EnFan4/dsh-token-ledger/main/install.ps1 | iex
+irm https://github.com/EnFan4/dsh-token-ledger/releases/download/v1.23.0/install.ps1 | iex
 ```
 
 The script locates the `desktop` profile (or the one named by `DSH_PROFILE`), uses DSH's bundled Node / pnpm to install `@local/token-ledger` from GitHub tag `v1.23.0`, enables its bundle, and verifies the result. It trusts the system certificate store (so local accelerators / proxies work), retries up to 3 times on network hiccups, and backs up the profile's `package.json` and `pnpm-lock.yaml` to `%TEMP%\dsh-token-ledger-install-<timestamp>` before changing anything. Re-running when the plugin is already installed and enabled changes nothing. Git is required; if it is installed in a default location but missing from PATH, the script adds it automatically. Refresh or reopen Harness after installing and **Token ledger** appears in the sidebar.
