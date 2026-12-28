@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
     // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
-    const PLUGIN_VERSION = '1.25.6';
+    const PLUGIN_VERSION = '1.25.8';
     const UPDATE_CHECK_MS = 30 * 60 * 1000;
     const VERSION_CATALOG_URL = 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger';
     const AUTO_UPDATE_KEY = 'dsh.token-ledger.auto-update.v1';
@@ -28,20 +28,29 @@ window.__ModuleLoader__.load({
     ];
     // Concise, hand-written release overviews shown in the version panel.
     const VERSION_OVERVIEWS = {
+      '1.25.8': {
+        zh: '新增独立高对比深色模式，以及右上角 English / 中文 / 简体 · 繁體 切换与本地语言自动识别。',
+        zhHant: '新增獨立高對比深色模式，以及右上角 English / 中文 / 簡體 · 繁體 切換與本地語言自動識別。',
+        en: 'Adds an independent high-contrast Dark theme, plus a top-right English / 中文 and Simplified / Traditional Chinese switch with local language detection.',
+      },
       '1.25.6': {
         zh: '更新界面预览图，版本中心继续提供自动更新、版本概览与回退。',
+        zhHant: '更新介面預覽圖，版本中心繼續提供自動更新、版本概覽與回退。',
         en: 'Refreshes the interface preview image; the version center keeps automatic updates, release previews, and rollback.',
       },
       '1.25.5': {
         zh: '修复版本中心面板被页头裁剪的问题，二级面板与更新、回退确认完整可见。',
+        zhHant: '修復版本中心面板被頁頭裁剪的問題，二級面板與更新、回退確認完整可見。',
         en: 'Fixes the version center being clipped by the header; the secondary panel and update / rollback confirmations are fully visible.',
       },
       '1.25.4': {
         zh: '版本中心：自动更新开关、历史版本概览、更新确认与一键回退。',
+        zhHant: '版本中心：自動更新開關、歷史版本概覽、更新確認與一鍵回退。',
         en: 'Version center: auto-update switch, release overviews, update confirmation, and one-click rollback.',
       },
       '1.25.3': {
         zh: '修复自动热更新调用，并优化暗色毛玻璃与液态玻璃质感。',
+        zhHant: '修復自動熱更新呼叫，並最佳化暗色毛玻璃與液態玻璃質感。',
         en: 'Fixes automatic hot updates and refines dark-mode frosted and liquid glass.',
       },
     };
@@ -64,7 +73,13 @@ window.__ModuleLoader__.load({
     const DECIMAL_OPTIONS = ['auto', '0', '1', '2', '3', '4'];
     const MOTION_OPTIONS = ['full', 'subtle', 'off'];
     const BREAKDOWN_VIEW_OPTIONS = ['bars', 'donut'];
-    const THEME_OPTIONS = ['default', 'glass', 'liquid'];
+    const THEME_OPTIONS = ['default', 'dark', 'glass', 'liquid'];
+    const LANGUAGE_EN = 'en';
+    const LANGUAGE_ZH_HANS = 'zh-Hans';
+    const LANGUAGE_ZH_HANT = 'zh-Hant';
+    const LANGUAGE_OPTIONS = [LANGUAGE_EN, LANGUAGE_ZH_HANS, LANGUAGE_ZH_HANT];
+    const LANGUAGE_PREFERENCE_KEY = 'dsh.token-ledger.language.v1';
+    let activePluginLanguage = LANGUAGE_EN;
     const BG_STYLE_OPTIONS = ['theme', 'aurora', 'mesh', 'grid', 'plain', 'media'];
     const BG_COLOR_MODES = ['theme', 'custom'];
     const BG_MEDIA_KINDS = ['image', 'video'];
@@ -154,6 +169,14 @@ window.__ModuleLoader__.load({
     const ZH = {
       'nav.label': 'Token 账本',
       'page.title': 'Token 账本',
+      'language.english': 'English',
+      'language.chinese': '中文',
+      'language.switchToChinese': '切换到中文',
+      'language.switchToEnglish': '切换到 English',
+      'language.simplified': '简体',
+      'language.traditional': '繁體',
+      'language.useSimplified': '切换到简体中文',
+      'language.useTraditional': '切换到繁体中文',
       'page.eyebrow': '本地用量账本',
       'page.subtitle': '按日期汇总这台 Harness 中全部会话的模型用量与估算花费，可自定义单位、强调色与布局。',
       'page.updated': '更新于 {time}',
@@ -505,9 +528,11 @@ window.__ModuleLoader__.load({
       'display.decimalsRaw': '原始单位下不显示小数',
       'display.accent': '强调色',
       'display.theme': '主题',
-      'display.theme.default': '默认',
-      'display.theme.glass': '毛玻璃',
-      'display.theme.liquid': '液态玻璃',
+        'display.theme.default': '默认',
+        'display.theme.dark': '深色',
+        'display.theme.glass': '毛玻璃',
+        'display.theme.liquid': '液态玻璃',
+        'display.themeDarkHint': '哑光实体表面 · 高对比文字 · 不使用玻璃材质或背景板',
       'display.glassLevel': '毛玻璃通透度',
       'display.liquidLevel': '液态玻璃通透度',
       'display.transparencyHint': '1 档更厚实，5 档更通透',
@@ -712,6 +737,14 @@ window.__ModuleLoader__.load({
     const EN = {
       'nav.label': 'Token ledger',
       'page.title': 'Token ledger',
+      'language.english': 'English',
+      'language.chinese': '中文',
+      'language.switchToChinese': 'Switch to Chinese',
+      'language.switchToEnglish': 'Switch to English',
+      'language.simplified': 'Simplified',
+      'language.traditional': 'Traditional',
+      'language.useSimplified': 'Use Simplified Chinese',
+      'language.useTraditional': 'Use Traditional Chinese',
       'page.eyebrow': 'LOCAL USAGE LEDGER',
       'page.subtitle': 'Model usage and estimated cost across every session, grouped by date — with customizable units, accent, and layout.',
       'page.updated': 'Updated {time}',
@@ -1063,9 +1096,11 @@ window.__ModuleLoader__.load({
       'display.decimalsRaw': 'Decimals do not apply to Raw.',
       'display.accent': 'Accent',
       'display.theme': 'Theme',
-      'display.theme.default': 'Default',
-      'display.theme.glass': 'Frosted glass',
-      'display.theme.liquid': 'Liquid glass',
+        'display.theme.default': 'Default',
+        'display.theme.dark': 'Dark',
+        'display.theme.glass': 'Frosted glass',
+        'display.theme.liquid': 'Liquid glass',
+        'display.themeDarkHint': 'Matte solid surfaces · high-contrast type · no glass or backdrop',
       'display.glassLevel': 'Frosted transparency',
       'display.liquidLevel': 'Liquid transparency',
       'display.transparencyHint': 'Level 1 is denser, level 5 is clearer',
@@ -1267,6 +1302,575 @@ window.__ModuleLoader__.load({
       'footer.disclaimer': 'Cost is an estimate; actual charges follow provider billing. Unpriced models are excluded from cost.',
     };
 
+    // Traditional Chinese (zh-Hant) copy. Generated from the Simplified dictionary with OpenCC (cn → twp) and embedded so no runtime dependency is needed.
+    const ZH_HANT = {
+      'nav.label': "Token 帳本",
+      'page.title': "Token 帳本",
+      'language.english': "English",
+      'language.chinese': "中文",
+      'language.switchToChinese': "切換到中文",
+      'language.switchToEnglish': "切換到 English",
+      'language.simplified': "簡體",
+      'language.traditional': "繁體",
+      'language.useSimplified': "切換到簡體中文",
+      'language.useTraditional': "切換到繁體中文",
+      'page.eyebrow': "本地用量帳本",
+      'page.subtitle': "按日期彙總這臺 Harness 中全部會話的模型用量與估算花費，可自訂單位、強調色與佈局。",
+      'page.updated': "更新於 {time}",
+      'page.updatedAuto': "更新於 {time} · 每 15 秒自動重新整理",
+      'page.autoRefresh': "每 15 秒自動重新整理",
+      'page.refresh': "重新整理",
+      'page.refreshing': "重新整理中…",
+      'page.loading': "正在彙總所選時間範圍的用量…",
+      'page.errorTitle': "無法讀取用量資料",
+      'page.errorHint': "未能從本機 Host 讀取用量彙總，請稍後重試。",
+      'page.retry': "重試",
+      'tour.label': "功能引導",
+      'tour.help': "新手引導",
+      'tour.skip': "跳過",
+      'tour.prev': "上一步",
+      'tour.next': "下一步",
+      'tour.done': "開始使用",
+      'tour.welcome.title': "歡迎使用 Token 帳本",
+      'tour.welcome.body': "自動彙總本機所有會話的 Token、費用與快取命中情況。",
+      'tour.range.title': "先選時間範圍",
+      'tour.range.body': "單日 / 7 日 / 30 日 / 全部，隨選隨看；資料每 15 秒自動重新整理。",
+      'tour.pages.title': "五個頁面，各有側重",
+      'tour.pages.body': "趨勢看曲線，模型看佔比，會話看明細，全部用來通覽。",
+      'tour.cards.title': "排序與下鑽",
+      'tour.cards.body': "拖卡片頂部細線調整順序；點指標卡或會話行，開啟詳細面板與圓環圖。",
+      'tour.sessions.title': "搜尋會話",
+      'tour.sessions.body': "在「會話」頁按標題、ID、工作區或模型搜尋；點開即可看輪數、步數、tok/s、命中率與上下文。",
+      'tour.look.title': "調成你喜歡的樣子",
+      'tour.look.body': "設定 → 外觀可切換主題、通透度與背景板；右上角「?」隨時重看本引導。",
+      'settings.replayTourTitle': "功能引導",
+      'settings.replayTourHint': "沒看清？再看一遍六步簡明引導。",
+      'settings.replayTour': "再次檢視引導",
+      'update.check': "檢查更新",
+      'update.checking': "檢查中…",
+      'update.checkTitle': "從 npm 或 GitHub 檢查更新；開啟自動更新時會自動安裝新版本",
+      'update.upToDate': "已是最新",
+      'update.availableTitle': "發現新版本 v{version}，來源：{source}。",
+      'update.currentTitle': "當前版本 v{version}",
+      'update.error': "檢查失敗",
+      'update.errorHint': "暫時無法連線 npm 或 GitHub，請稍後再試。",
+      'update.panelOpen': "開啟版本資訊面板",
+      'update.panelTitle': "版本資訊",
+      'update.panelLabel': "Token 帳本版本、更新與回退",
+      'update.panelClose': "關閉版本資訊面板",
+      'update.currentLabel': "當前版本",
+      'update.statusLabel': "更新狀態",
+      'update.idle': "等待檢查",
+      'update.repository': "GitHub 倉庫",
+      'update.repositoryUrl': "github.com/EnFan4/dsh-token-ledger",
+      'update.repositoryOpen': "開啟 GitHub 倉庫",
+      'update.autoHint': "更新與回退均在後臺替換版本並自動熱重啟，無需跳轉頁面，帳本資料不受影響。",
+      'update.updatingShort': "更新中…",
+      'update.updating': "正在更新 v{version}…",
+      'update.restartingShort': "熱重啟中…",
+      'update.restarting': "更新完成，正在熱重啟…",
+      'update.restartedShort': "已更新並熱重啟",
+      'update.restarted': "已熱更新到 v{version}，熱重啟完成",
+      'update.failedShort': "自動更新失敗",
+      'update.updateFailed': "自動更新失敗，已保留當前版本",
+      'update.retryHint': "可稍後再次點選「檢查更新」重試。",
+      'update.rollbackFailed': "回退失敗，已保留當前版本",
+      'update.rollbackFailedShort': "回退失敗",
+      'update.rollbackRetryHint': "可再次點選該歷史版本重試。",
+      'update.autoUpdateLabel': "自動更新",
+      'update.autoUpdateOnHint': "發現新版本後自動後臺熱更新並熱重啟",
+      'update.autoUpdateOffHint': "已關閉，點選頁頭新版本號手動更新",
+      'update.manualUpdateHint': "點選手動更新到 v{version}",
+      'update.manualReadyShort': "可手動更新",
+      'update.availableOff': "發現新版本 v{version}，自動更新已關閉",
+      'update.rollingShort': "回退中…",
+      'update.rolling': "正在回退到 v{version}…",
+      'update.rolledbackShort': "已回退並熱重啟",
+      'update.rolledback': "已回退到 v{version}，熱重啟完成",
+      'update.historyTitle': "版本歷史",
+      'update.historyLabel': "已釋出版本列表",
+      'update.historyCount': "共 {count} 個版本",
+      'update.historyScrollHint': "共 {count} 個 · 滾輪下滑檢視更多",
+      'update.historyUnavailable': "版本歷史暫時無法載入，僅顯示當前版本。",
+      'update.newBadge': "新版本",
+      'update.olderBadge': "歷史",
+      'update.currentBadge': "當前",
+      'update.updateAction': "更新",
+      'update.rollbackAction': "回退",
+      'update.previewAction': "預覽",
+      'update.versionRowTitle': "點選預覽 v{version} 的版本概覽",
+      'update.overviewLabel': "版本概覽",
+      'update.overviewFallback': "檢視 v{version} 的更新內容。",
+      'update.confirmUpdateTitle': "更新到 v{version}？",
+      'update.confirmRollbackTitle': "回退到 v{version}？",
+      'update.confirmUpdateBody': "將在後臺更新並自動熱重啟，無需跳轉頁面，帳本資料不受影響。",
+      'update.confirmRollbackBody': "將解除安裝當前版本並安裝此歷史版本，完成後自動熱重啟；為防立刻升回，回退時會關閉自動更新。",
+      'update.confirmRollbackLegacyBody': "將解除安裝當前版本並安裝此歷史版本，完成後自動熱重啟。該歷史版本不含自動更新開關，之後的定時檢查可能再次升級到最新版本。",
+      'update.cancel': "取消",
+      'update.confirmUpdateButton': "更新並熱重啟",
+      'update.confirmRollbackButton': "回退並熱重啟",
+      'sponsor.open': "贊助",
+      'sponsor.title': "贊助支援",
+      'sponsor.close': "關閉贊助彈窗",
+      'sponsor.empty': "贊助內容暫未填寫",
+      'sponsor.thanks': "感謝各位義父義母的支援",
+      'author.role': "作者",
+      'sponsor.imageAlt': "EnFan 的贊助圖片",
+      'sponsor.disclaimer': "免責宣告：贊助出於自願，僅用於支援作者，不構成消費承諾。",
+      'author.title': "作者：{author}",
+      'feedback.open': "反饋",
+      'feedback.title': "意見反饋",
+      'feedback.subtitle': "遇到問題或有新想法？告訴我吧。",
+      'feedback.close': "關閉反饋彈窗",
+      'feedback.typeLabel': "反饋型別",
+      'feedback.type.bug': "問題反饋",
+      'feedback.type.idea': "功能建議",
+      'feedback.type.other': "其他",
+      'feedback.contentLabel': "反饋內容",
+      'feedback.placeholder': "請描述你遇到的問題或建議…",
+      'feedback.fillFirst': "請先填寫反饋內容",
+      'feedback.envTitle': "環境資訊",
+      'feedback.envInclude': "隨反饋附帶（可編輯）",
+      'feedback.env.plugin': "外掛版本",
+      'feedback.env.locale': "介面語言",
+      'feedback.env.os': "系統",
+      'feedback.github': "提交到 GitHub",
+      'feedback.githubHint': "點選後會在新標籤頁開啟已預填的 GitHub Issue，確認後提交即可。",
+      'feedback.copy': "複製反饋內容",
+      'feedback.copied': "已複製",
+      'feedback.copyFailed': "複製失敗，請手動選擇複製",
+      'feedback.contactTitle': "直接聯絡作者",
+      'feedback.contactEmail': "郵箱",
+      'feedback.contactQQ': "QQ",
+      'page.refreshError': "本次重新整理失敗，正在顯示上一次成功獲取的資料。",
+      'page.nav.label': "帳本頁面",
+      'page.nav.all': "全部",
+      'page.nav.overview': "概覽",
+      'page.nav.trend': "趨勢",
+      'page.nav.models': "模型",
+      'page.nav.sessions': "會話",
+      'page.emptyTitle': "當前頁面沒有可顯示的內容",
+      'page.emptyHint': "相關模組或概覽區塊已在設定中關閉。可在「設定 → 概覽」或「設定 → 顯示模組」重新開啟。",
+      'page.emptyAction': "開啟顯示設定",
+      'stats.tokens': "總 Token",
+      'stats.tokensHint': "總輸入 {input} · 輸出 {output}",
+      'stats.cost': "估算費用",
+      'stats.costHint': "已定價 {priced} / {total} 個模型",
+      'stats.costHintPartial': "已定價 {priced}/{total} 個模型 · {percent} Token 未計入費用",
+      'stats.costHintNone': "尚未定價任何模型",
+      'stats.costHintNoUsage': "暫無用量",
+      'stats.sessions': "會話",
+      'stats.sessionsHint': "{requests} 次請求 · {modelCount} 個模型",
+      'stats.cache': "快取命中率",
+      'stats.cacheHint': "佔全部輸入 {percent}%",
+      'stats.hitRate': "快取命中率",
+      'stats.hitHint': "命中 {read} / 輸入 {input}",
+      'stats.hitHintEmpty': "當前範圍沒有輸入 Token",
+      'stats.cacheRead': "快取讀取",
+      'stats.cacheReadHint': "輸入合計 {input}",
+      'stats.requests': "請求次數",
+      'stats.requestsHint': "平均每次 {avg} Token",
+      'stats.avgRequest': "平均每請求",
+      'stats.avgRequestHint': "共 {requests} 次請求",
+      'stats.avgSession': "平均每會話",
+      'stats.avgSessionHint': "共 {sessions} 個會話",
+      'stats.peak': "峰值消耗",
+      'stats.peakHintDay': "出現在 {label}",
+      'stats.peakHintHour': "{label} 這個小時",
+      'stats.peakHintEmpty': "當前範圍沒有消耗",
+      'stats.outputShare': "輸出佔比",
+      'stats.outputShareHint': "輸出 {output} Token",
+      'stats.outputShareHintEmpty': "當前範圍沒有消耗",
+      'stats.cacheSaved': "快取節省估算",
+      'stats.cacheSavedHint': "按已定價模型相對未命中輸入價估算",
+      'stats.cacheSavedHintNone': "當前範圍沒有已定價模型",
+      'section.stats': "核心指標",
+      'section.breakdown': "用量與費用構成",
+      'section.breakdownHint': "當前檢視範圍內按 Token 類別拆分；費用僅統計已定價模型。",
+      'section.models': "按模型",
+      'section.modelsHint': "當前檢視範圍內所有會話合併後的模型用量，按總 Token 降序。",
+      'section.sessions': "按會話",
+      'section.sessionsHint': "當前檢視範圍內的會話；“記憶體中”表示該會話駐留在記憶體，讀取的是最新記憶體日誌。",
+      'section.detail': "時間明細",
+      'section.detailHint': "折線圖背後的逐點資料，預設最新在前，可切換時間正序 / 倒序。",
+      'detail.order': "時間明細排序",
+      'detail.desc': "倒序",
+      'detail.asc': "正序",
+      'detail.back': "返回",
+      'detail.backTitle': "返回{page}",
+      'detail.open': "檢視詳情",
+      'detail.openTitle': "點選檢視 {label} 的詳細分析",
+      'detail.formulaLabel': "統計口徑",
+      'detail.inputTotal': "全部輸入",
+      'detail.shareOfTotal': "佔總量 {percent}",
+      'detail.shareOfInput': "佔全部輸入 {percent}",
+      'detail.pricedModels': "已定價模型",
+      'detail.unpricedTokens': "未定價 Token",
+      'detail.modelCoverage': "已定價 {priced} / {total}",
+      'detail.costByType': "費用構成（按 Token 類別）",
+      'detail.costByModel': "各模型估算費用",
+      'detail.costShare': "費用佔比",
+      'detail.modelHitRate': "各模型快取命中率",
+      'detail.sessionHitRate': "各會話快取命中率",
+      'detail.sessionCacheRead': "快取讀取最多的會話",
+      'detail.modelCacheRead': "各模型快取讀取",
+      'detail.modelOutput': "各模型輸出佔比",
+      'detail.savingsByModel': "各模型快取節省估算",
+      'detail.activeSessions': "活躍會話",
+      'detail.requestsPerSession': "平均每會話請求",
+      'detail.sessionCountHint': "共 {count} 個會話",
+      'detail.requestsCountHint': "共 {requests} 次請求",
+      'detail.peakRequests': "單點峰值請求",
+      'detail.requestsByModel': "各模型請求分佈",
+      'detail.busiestPoints': "請求最集中的時間點",
+      'detail.avgByModel': "各模型平均每請求",
+      'detail.avgBySession': "各會話平均每請求",
+      'detail.peakTime': "峰值時間",
+      'detail.peakShare': "峰值佔總量",
+      'detail.peakRequestsAtPoint': "該時間點請求",
+      'detail.avgPerPoint': "平均每點",
+      'detail.pointsCountHint': "共 {count} 個時間點",
+      'detail.activePoints': "有請求的時間點",
+      'detail.topPoints': "消耗最高的時間點",
+      'detail.rank': "排名",
+      'detail.timePoint': "時間點",
+      'detail.outputPerRequest': "平均輸出 / 請求",
+      'detail.unitPriceDiff': "每百萬 Token 價差",
+      'detail.savings': "節省估算",
+      'detail.savingsShare': "節省佔比",
+      'detail.modelsUsed': "涉及模型",
+      'detail.noModels': "當前範圍沒有模型用量。",
+      'detail.noSessions': "當前範圍沒有會話記錄。",
+      'detail.noPoints': "當前範圍沒有時間點資料。",
+      'detail.formula.tokens': "總 Token = 未命中輸入 + 快取讀取 + 快取寫入 + 輸出；快取讀取是模型從上下文快取中複用的輸入 Token。",
+      'detail.formula.cost': "費用 = Σ 各類 Token × 對應單價 ÷ 1,000,000；僅統計已定價模型，未定價模型只計 Token 不計費用。",
+      'detail.formula.hitRate': "快取命中率 = 快取讀取 ÷ 全部輸入（未命中輸入 + 快取讀取 + 快取寫入）。",
+      'detail.formula.sessions': "會話數為所選時間範圍內出現用量記錄的會話數；請求次數來自服務商上報的 usage 結算記錄。",
+      'detail.formula.requests': "請求次數來自服務商上報的 usage 結算記錄；平均每請求 = 總 Token ÷ 請求次數。",
+      'detail.formula.avgRequest': "平均每請求 = 總 Token ÷ 請求次數；請求次數為服務商上報的 usage 結算記錄。",
+      'detail.formula.avgSession': "平均每會話 = 總 Token ÷ 所選範圍內有用量記錄的會話數。",
+      'detail.formula.peak': "峰值消耗指所選範圍內單個時間點（小時或日期）的 Token 總量最大值。",
+      'detail.formula.outputShare': "輸出佔比 = 輸出 Token ÷ 總 Token；推理 Token 已包含在服務商上報的輸出中，不重複計算。",
+      'detail.formula.cacheSaved': "快取節省估算 = Σ 快取讀取 × max(0, 未命中輸入單價 − 快取讀取單價) ÷ 1,000,000；僅統計已定價模型，實際節省以服務商帳單為準。",
+      'filter.title': "檢視範圍",
+      'filter.range': "時間範圍",
+      'filter.day': "單日",
+      'filter.7d': "7 日彙總",
+      'filter.30d': "30 日彙總",
+      'filter.all': "全部",
+      'filter.date': "檢視日期",
+      'filter.endDate': "結束日期",
+      'filter.prevDay': "前一天",
+      'filter.nextDay': "後一天",
+      'filter.today': "今天",
+      'filter.allHint': "全部有記錄的日期",
+      'filter.allDates': "全部記錄",
+      'filter.rangeSummary': "當前顯示：{range}",
+      'filter.endDateNote': "7 日 / 30 日彙總以所選日期為結束日",
+      'section.trend': "消耗趨勢",
+      'chart.hintHour': "所選日期按小時拆分",
+      'chart.hintDay': "所選範圍按天彙總",
+      'chart.metric': "圖表指標",
+      'chart.tokens': "Token",
+      'chart.requests': "請求次數",
+      'chart.empty': "這個時間段還沒有消耗記錄",
+      'chart.emptyHint': "試試切換日期，或檢視更長的時間範圍。",
+      'chart.aria': "消耗趨勢折線圖，共 {points} 個資料點",
+      'chart.total': "累計 {value}",
+      'chart.peak': "峰值 {value}",
+      'chart.hoverHint': "懸停、點按，或用方向鍵檢視資料點明細",
+      'sort.label': "排序",
+      'sort.tokens': "按總 Token",
+      'sort.cost': "按估算費用",
+      'sort.recent': "按最後活動",
+      'table.emptyModelsRange': "這個時間段內沒有模型用量。",
+      'table.emptySessionsRange': "這個時間段內沒有會話消耗記錄。",
+      'session.searchPlaceholder': "搜尋會話標題、ID、工作區或模型…",
+      'session.searchAria': "搜尋會話",
+      'session.searchClear': "清除搜尋",
+      'session.searchEmpty': "沒有找到匹配「{query}」的會話。",
+      'display.open': "顯示設定",
+      'display.title': "介面與單位",
+      'display.hint': "這裡只改變顯示方式，不會修改原始日誌；設定儲存在當前瀏覽器。",
+      'display.close': "收起",
+      'settings.open': "設定",
+      'settings.title': "設定",
+      'settings.hint': "外觀、單位、資料檢測項與模型單價都在這裡；所有設定只儲存在當前瀏覽器。",
+      'settings.tab.display': "顯示與單位",
+      'settings.tab.pricing': "單價設定",
+      'settings.tab.appearance': "外觀",
+      'settings.tab.overview': "概覽",
+      'settings.tab.units': "單位與小數",
+      'settings.tab.metrics': "資料檢測",
+      'settings.tab.sections': "顯示模組",
+      'settings.appearanceHint': "主題、背景板、強調色、佈局密度、頁面寬度與動效強度。修改後立即生效。",
+      'settings.bgHint': "背景板只在帳本內部顯示，無法透出桌面。可選擇外部圖片/影片（本地檔案存於瀏覽器 IndexedDB，或貼上直鏈）；自訂雙色替換強調色光斑；強度同時控制背景板、氛圍光斑與媒體不透明度。",
+      'settings.unitsHint': "設定全域預設的 Token 單位與小數位；每個資料檢測項還可以在「資料檢測」裡單獨覆蓋單位。",
+      'settings.perMetricTitle': "按指標覆蓋單位",
+      'settings.unitsCallout': "想讓「快取讀取」用萬、而「平均每請求」用 M？在「資料檢測」裡可以為每個指標單獨選擇顯示單位。",
+      'settings.metricsHint': "開關資料檢測卡，並為每個指標單獨選擇顯示單位。單位設為「跟隨全域」時使用「單位與小數」裡的設定。卡片順序可在頁面中拖動每張卡片頂部的短線調整，也可以用方向鍵移動。",
+      'settings.overviewHint': "選擇「概覽」頁面要顯示的內容，修改後立即生效。每個板塊頂部的標籤可直接拖動，改變當前頁面的板塊順序；若某個區塊所屬的全域「顯示模組」已關閉，它會保持隱藏並在下方標註。",
+      'settings.toggleOverviewAria': "在概覽中顯示 {item}",
+      'overview.metrics': "資料檢測卡",
+      'overview.customize': "自訂概覽",
+      'overview.moduleOff': "所屬模組已關閉",
+      'overviewHint.metrics': "總 Token、費用、命中率等指標卡",
+      'overviewHint.trend': "所選範圍的消耗趨勢折線圖",
+      'overviewHint.trendShare': "Token 類別的環形佔比圖",
+      'overviewHint.breakdown': "四類 Token 與費用的構成明細",
+      'overviewHint.modelShare': "各模型 Token 佔比環形圖",
+      'overviewHint.models': "按模型的費用、命中率與 Token 明細",
+      'overviewHint.sessions': "按會話的用量明細表",
+      'overviewHint.detail': "逐小時 / 逐日時間明細表",
+      'overviewHint.recent': "最近活動的前 6 個會話",
+      'block.dragHint': "拖動調整順序；聚焦後可用 ↑ / ↓ 移動",
+      'block.dragHandleAria': "拖動調整「{block}」的順序",
+      'metricDrag.dragHint': "拖動調整指標卡順序；聚焦後可用方向鍵移動",
+      'metricDrag.aria': "拖動調整「{metric}」卡片的順序",
+      'settings.sectionsHint': "決定各頁面與「全部」中顯示哪些模組；「概覽」還可在「概覽」標籤裡單獨選擇顯示內容。指標詳情頁始終展示該指標的完整分析。",
+      'settings.metricUnit': "單位",
+      'settings.metricUnitAria': "{metric} 的顯示單位",
+      'settings.inheritUnit': "跟隨全域 · {unit}",
+      'settings.toggleMetricAria': "顯示 {metric} 卡片",
+      'settings.toggleModuleAria': "顯示 {module}",
+      'settings.resetDefaults': "恢復預設",
+      'settings.goMetrics': "前往資料檢測",
+      'metricHint.tokens': "總輸入、輸出與快取消耗的合計",
+      'metricHint.cost': "按模型單價估算的費用與覆蓋情況",
+      'metricHint.hitRate': "快取讀取佔全部輸入的比例",
+      'metricHint.sessions': "所選範圍內有用量記錄的會話數",
+      'metricHint.cacheRead': "從上下文快取複用的輸入 Token",
+      'metricHint.requests': "服務商上報的 usage 結算請求次數",
+      'metricHint.avgRequest': "總 Token ÷ 請求次數",
+      'metricHint.avgSession': "總 Token ÷ 會話數",
+      'metricHint.peak': "單個時間點的最高 Token 消耗",
+      'metricHint.outputShare': "輸出 Token 佔全部 Token 的比例",
+      'metricHint.cacheSaved': "相對未命中輸入單價估算的節省金額",
+      'display.unit': "Token 單位",
+      'display.unit.auto': "自動",
+      'display.unit.raw': "原始",
+      'display.unit.K': "K",
+      'display.unit.M': "M",
+      'display.unit.B': "B",
+      'display.unit.wan': "萬",
+      'display.unit.yi': "億",
+      'display.unitHint': "統計卡、折線圖和明細表統一使用所選單位；懸停可檢視精確 Token 數。",
+      'display.decimals': "小數位",
+      'display.decimals.auto': "自動",
+      'display.decimals.0': "0 位",
+      'display.decimals.1': "1 位",
+      'display.decimals.2': "2 位",
+      'display.decimals.3': "3 位",
+      'display.decimals.4': "4 位",
+      'display.decimalsRaw': "原始單位下不顯示小數",
+      'display.accent': "強調色",
+      'display.theme': "主題",
+      'display.theme.default': "預設",
+      'display.theme.dark': "深色",
+      'display.theme.glass': "毛玻璃",
+      'display.theme.liquid': "液態玻璃",
+      'display.themeDarkHint': "啞光實體表面 · 高對比文字 · 不使用玻璃材質或背景板",
+      'display.glassLevel': "毛玻璃通透度",
+      'display.liquidLevel': "液態玻璃通透度",
+      'display.transparencyHint': "1 檔更厚實，5 檔更通透",
+      'display.bgStyle': "背景板",
+      'display.bgStyle.theme': "跟隨主題",
+      'display.bgStyle.aurora': "極光",
+      'display.bgStyle.mesh': "柔光漸變",
+      'display.bgStyle.grid': "點陣",
+      'display.bgStyle.plain': "純色",
+      'display.bgStyle.media': "圖片 / 影片",
+      'display.bgMediaFile': "本地媒體",
+      'display.bgMediaPick': "選擇圖片 / 影片",
+      'display.bgMediaClear': "清除媒體",
+      'display.bgMediaLocal': "本地檔案",
+      'display.bgMediaLinked': "已使用外部連結",
+      'display.bgMediaUrl': "媒體連結",
+      'display.bgMediaUrlPlaceholder': "貼上圖片或影片直鏈（https://…）",
+      'display.bgMediaKind': "媒體型別",
+      'display.bgMediaKind.image': "圖片",
+      'display.bgMediaKind.video': "影片",
+      'display.bgMediaFit': "填充方式",
+      'display.bgMediaFit.cover': "鋪滿裁切",
+      'display.bgMediaFit.contain': "完整適應",
+      'display.bgMediaInvalid': "僅支援圖片或影片檔案",
+      'display.bgMediaTooLarge': "媒體檔案不能超過 300 MB",
+      'display.bgMediaUnsupported': "當前環境不支援本地媒體儲存",
+      'display.bgMediaSaveFailed': "本地媒體儲存失敗，請重試",
+      'display.bgColors': "配色",
+      'display.bgColors.theme': "跟隨主題",
+      'display.bgColors.custom': "自訂雙色",
+      'display.bgPrimary': "主色",
+      'display.bgSecondary': "輔色",
+      'display.bgIntensity': "強度",
+      'display.bgReset': "恢復預設背景",
+      'display.accent.brand': "主題色",
+      'display.accent.mint': "薄荷",
+      'display.accent.amber': "琥珀",
+      'display.accent.rose': "玫瑰",
+      'display.density': "佈局密度",
+      'display.density.comfortable': "舒適",
+      'display.density.compact': "緊湊",
+      'display.width': "頁面寬度",
+      'display.width.standard': "標準",
+      'display.width.wide': "寬屏",
+      'display.motion': "動效",
+      'display.motion.full': "豐富",
+      'display.motion.subtle': "輕柔",
+      'display.motion.off': "關閉",
+      'display.motionHint': "控制設定面板展開、標籤切換與卡片出現的動畫強度。",
+      'display.storageError': "這個瀏覽器無法儲存顯示設定；本次更改只對當前頁面生效。",
+      'display.metrics': "資料檢測項",
+      'display.metricsHint': "開關要顯示的統計卡，可同時開啟多張。",
+      'display.sections': "顯示模組",
+      'display.sectionsHint': "控制下方各資料區塊的顯示或隱藏。",
+      'metric.tokens': "總 Token",
+      'metric.cost': "估算費用",
+      'metric.hitRate': "快取命中率",
+      'metric.sessions': "會話數",
+      'metric.cacheRead': "快取讀取",
+      'metric.requests': "請求次數",
+      'metric.avgRequest': "平均每請求",
+      'metric.avgSession': "平均每會話",
+      'metric.peak': "峰值消耗",
+      'metric.outputShare': "輸出佔比",
+      'metric.cacheSaved': "快取節省估算",
+      'detail.recentSessions': "近期使用的會話",
+      'detail.recentSessionsHint': "按最後活動時間排序，最多顯示最近 6 個",
+      'detail.viewAllSessions': "檢視全部會話",
+      'donut.trendTitle': "Token 構成佔比",
+      'donut.trendHint': "按 Token 類別檢視當前範圍的用量佔比；懸停或點按扇區、圖例可檢視單項。",
+      'donut.modelTitle': "模型用量佔比",
+      'donut.modelHint': "按模型檢視 Token 佔比；超過 6 個模型時，其餘合併為「其他」。",
+      'donut.sessionTitle': "會話用量佔比",
+      'donut.sessionHint': "按會話檢視 Token 佔比；超過 6 個會話時，其餘合併為「其他」。",
+      'donut.sessionOthers': "其他 {count} 個會話",
+      'donut.sessionTopNote': "最大會話佔比 {percent}",
+      'donut.sessionsCountNote': "共 {count} 個會話",
+      'breakdown.view': "構成檢視",
+      'breakdown.view.bars': "條形",
+      'breakdown.view.donut': "圓環",
+      'breakdown.categoryCost': "費用 {cost}",
+      'breakdown.totalCostNote': "估算總費用 {cost}",
+      'breakdown.pricedNote': "已定價 {priced} / {total} 個模型",
+      'sessionDetail.title': "會話詳情",
+      'sessionDetail.back': "返回會話列表",
+      'sessionDetail.backTitle': "返回會話列表",
+      'sessionDetail.backToPage': "返回{page}",
+      'sessionDetail.openAria': "檢視會話「{session}」的詳細監測",
+      'sessionDetail.turns': "輪數",
+      'sessionDetail.turnsHint': "當前範圍內的對話輪次",
+      'sessionDetail.steps': "步數",
+      'sessionDetail.stepsHint': "模型推理與工具步驟數",
+      'sessionDetail.speed': "生成速度",
+      'sessionDetail.speedHint': "輸出 Token ÷ 流式耗時",
+      'sessionDetail.hitRate': "快取命中率",
+      'sessionDetail.hitRateHint': "快取讀取佔全部輸入",
+      'sessionDetail.context': "上下文佔用",
+      'sessionDetail.contextWindowHint': "佔視窗 {percent} · 視窗 {window}",
+      'sessionDetail.contextWindowUnknown': "未記錄上下文視窗",
+      'sessionDetail.noContextShort': "暫無上下文用量",
+      'sessionDetail.noContext': "當前範圍內沒有可用的上下文用量記錄。",
+      'sessionDetail.totalTokens': "總 Token",
+      'sessionDetail.requestsHint': "共 {count} 次請求",
+      'sessionDetail.cost': "估算費用",
+      'sessionDetail.costHint': "按當前模型單價估算",
+      'sessionDetail.unpriced': "未定價",
+      'sessionDetail.toolCalls': "工具呼叫",
+      'sessionDetail.toolCallsHint': "該會話發起的工具呼叫次數",
+      'sessionDetail.lastActive': "最後活動",
+      'sessionDetail.createdAt': "建立於",
+      'sessionDetail.compositionTitle': "Token 構成",
+      'sessionDetail.compositionHint': "按 Token 類別檢視該會話的用量結構",
+      'sessionDetail.contextTitle': "上下文視窗佔用",
+      'sessionDetail.contextHint': "最新一次請求的提示詞用量與模型視窗對比",
+      'sessionDetail.contextUsed': "已佔用",
+      'sessionDetail.contextFree': "剩餘",
+      'sessionDetail.peakContext': "峰值佔用 {value}",
+      'sessionDetail.freeContext': "視窗剩餘 {value}",
+      'sessionDetail.noteLabel': "統計口徑",
+      'sessionDetail.note': "監測項按當前時間範圍統計；生成速度只計入帶流式計時的已結算呼叫，上下文佔用取最新一次服務商上報的提示詞用量（未命中輸入 + 快取讀取 + 快取寫入）。",
+      'donut.others': "其他 {count} 個模型",
+      'donut.empty': "所選範圍內暫無可用於佔比的資料。",
+      'donut.hitRateNote': "快取命中率 {percent}",
+      'donut.outputNote': "輸出佔比 {percent}",
+      'donut.top3Note': "前 3 個模型合計 {percent}",
+      'donut.modelsCountNote': "共 {count} 個模型",
+      'donut.pricedNote': "已定價 {priced} / {total}",
+      'donut.segmentAria': "{label}：{value}，佔比 {percent}",
+      'module.trend': "消耗趨勢",
+      'module.detail': "時間明細",
+      'module.breakdown': "用量構成",
+      'module.models': "模型明細",
+      'module.sessions': "會話明細",
+      'module.notice': "第三方代估提示",
+      'category.uncached': "未命中輸入",
+      'category.cacheRead': "快取讀取",
+      'category.cacheWrite': "快取寫入",
+      'category.output': "輸出",
+      'table.category': "類別",
+      'table.tokens': "Token",
+      'table.share': "佔比",
+      'table.estimatedCost': "估算費用",
+      'table.model': "模型",
+      'table.requests': "請求",
+      'table.uncached': "未命中輸入",
+      'table.cacheRead': "快取讀取",
+      'table.cacheWrite': "快取寫入",
+      'table.output': "輸出",
+      'table.total': "總 Token",
+      'table.session': "會話",
+      'table.workspace': "工作區",
+      'table.lastActive': "最後活動",
+      'table.hitRate': "快取命中",
+      'table.avgPerRequest': "平均 / 請求",
+      'table.time': "時間",
+      'table.emptyDetail': "當前範圍沒有可展開的時間明細。",
+      'table.emptyModels': "還沒有可統計的模型用量。發起一次模型呼叫後，這裡會自動出現資料。",
+      'table.emptySessions': "還沒有會話記錄。",
+      'table.totalRow': "合計",
+      'badge.live': "記憶體中",
+      'badge.subagent': "子代理",
+      'badge.side': "旁支",
+      'badge.branch': "分支",
+      'badge.rewind': "回溯",
+      'session.untitled': "未命名會話",
+      'session.noWorkspace': "未關聯工作區",
+      'model.unpriced': "未定價",
+      'model.someUnpriced': "部分未定價",
+      'model.referenceApprox': "代估",
+      'model.referenceApproxHint': "按 DeepSeek 官方參考價估算，並非該渠道的實際單價",
+      'pricing.title': "單價設定",
+      'pricing.description': "費用 = 各類 Token 數 × 對應單價。參考 DeepSeek 官方 2026-12 人民幣列表價（高峰時段，每百萬 Token）；第三方渠道請按實際帳單修改。",
+      'pricing.edit': "編輯單價",
+      'pricing.save': "儲存單價",
+      'pricing.cancel': "取消",
+      'pricing.reset': "恢復參考價",
+      'pricing.resetDone': "已恢復參考價",
+      'pricing.saved': "單價已儲存",
+      'pricing.saveError': "請為每項填寫大於等於 0 的數字；四項全部留空表示未定價。",
+      'pricing.unitNote': "單位：人民幣元 / 百萬 Token。每項填寫單價；四項全部留空表示該模型未定價，只統計 Token，不計入費用。",
+      'pricing.columnModel': "模型",
+      'pricing.input': "未命中輸入",
+      'pricing.cacheRead': "快取讀取",
+      'pricing.cacheWrite': "快取寫入",
+      'pricing.output': "輸出",
+      'pricing.savedOverrides': "已自訂 {count} 個模型的單價",
+      'pricing.defaultRates': "當前使用參考單價",
+      'pricing.empty': "還沒有可統計的模型；發起首次模型呼叫後可在此設定單價。",
+      'pricing.savedHint': "單價儲存在此瀏覽器中，不會上傳；修改後立即重新估算全部會話。",
+      'pricing.storageError': "無法在此瀏覽器中儲存單價，本次設定僅在當前頁面生效。",
+      'pricing.resetConfirm': "恢復參考價將清除 {count} 個自訂單價。",
+      'pricing.resetYes': "確認恢復",
+      'warning.partialCost': "{count} 個模型未定價，約 {tokens} Token（{percent}）只統計 Token，不計入估算費用。",
+      'warning.referenceApprox': "{count} 個第三方渠道模型按 DeepSeek 官方參考價代估；請按實際帳單修改單價。",
+      'warning.skipped': "{count} 個會話讀取失敗，未計入本次彙總。",
+      'warning.dismiss': "關閉提示",
+      'footer.source': "資料來自本機全部會話日誌（含子代理、分支與駐留在記憶體中的會話）中服務商上報的 usage；標題生成等未記錄 usage 的呼叫不計入。",
+      'footer.reference': "參考單價查閱於 2026-12-23：DeepSeek 官方文件（人民幣列表價，高峰時段）api-docs.deepseek.com/zh-cn/quick_start/pricing/；歷史 Token 按當前參考價重算，並非當時成交價。",
+      'footer.disclaimer': "費用為估算值，實際扣費以服務商帳單為準；未定價模型不計入費用。",
+    };
+
     const CSS = `
 .tl-root {
   --tl-accent: var(--dsw-alias-brand-primary);
@@ -1288,6 +1892,9 @@ window.__ModuleLoader__.load({
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 13px;
   line-height: 1.5;
+}
+.tl-root[lang="zh-Hant"] {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Microsoft YaHei", sans-serif;
 }
 .tl-root *, .tl-root *::before, .tl-root *::after { box-sizing: border-box; }
 .tl-inner {
@@ -1437,6 +2044,58 @@ window.__ModuleLoader__.load({
   flex-wrap: wrap;
   padding-top: 2px;
 }
+.tl-langCluster {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tl-langToggle, .tl-scriptToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 3px;
+  box-sizing: border-box;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.tl-langToggle:hover, .tl-scriptToggle:hover { border-color: var(--dsw-alias-border-l2); }
+.tl-langToggle:focus-visible, .tl-scriptToggle:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.tl-langChoice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.tl-langChoice.is-active {
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--tl-accent);
+  font-weight: 700;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
+}
+.tl-scriptToggle .tl-langChoice {
+  padding: 0 7px;
+  font-size: 11px;
+}
+.tl-root.is-motion-off .tl-langToggle,
+.tl-root.is-motion-off .tl-scriptToggle,
+.tl-root.is-motion-off .tl-langChoice { transition: none; }
 .tl-updated {
   color: var(--dsw-alias-label-secondary);
   font-size: 12px;
@@ -4783,10 +5442,334 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   .tl-tourSpot, .tl-tourDot, .tl-tourSkip { transition: none; }
   .tl-tourCard { animation: none; }
 }
+
+/* ===== Dark theme: quiet graphite, matte solid surfaces, high-contrast type ===== */
+.tl-root.is-theme-dark {
+  color-scheme: dark;
+  --tl-dark-canvas: #090d14;
+  --tl-dark-surface: #111824;
+  --tl-dark-raised: #182231;
+  --tl-dark-inset: #0c121c;
+  --tl-dark-border: #34465f;
+  --tl-dark-border-strong: #587498;
+  --tl-dark-text: #f4f7fc;
+  --tl-dark-text-2: #b6c4d8;
+  /* Remap the shared DSH tokens locally so every ledger view follows the dark palette. */
+  --dsw-alias-bg-base: var(--tl-dark-canvas);
+  --dsw-alias-bg-layer-1: var(--tl-dark-surface);
+  --dsw-alias-bg-layer-2: var(--tl-dark-raised);
+  --dsw-alias-label-primary: var(--tl-dark-text);
+  --dsw-alias-label-secondary: var(--tl-dark-text-2);
+  --dsw-alias-border-l1: var(--tl-dark-border);
+  --dsw-alias-border-l2: var(--tl-dark-border-strong);
+  --dsw-alias-brand-primary: #7cb7ff;
+  --dsw-alias-state-success-primary: #5bd6a6;
+  --dsw-alias-state-warn-primary: #f4c45f;
+  --dsw-alias-state-error-primary: #ff8e9b;
+  --dsw-alias-state-idle-primary: #8ca2c0;
+  background-color: var(--tl-dark-canvas);
+  background-image: none;
+  color: var(--tl-dark-text);
+  scrollbar-color: var(--tl-dark-border-strong) var(--tl-dark-canvas);
+}
+.tl-root.is-theme-dark .tl-ambient,
+.tl-root.is-theme-dark .tl-mediaBoard,
+.tl-root.is-theme-dark .tl-inner::before,
+.tl-root.is-theme-dark .tl-inner::after { display: none; }
+.tl-root.is-theme-dark .tl-title {
+  color: var(--tl-dark-text);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Primary planes are flat, opaque stock — no tinted glass, drifting gradients, or backdrop blur. */
+.tl-root.is-theme-dark .tl-header,
+.tl-root.is-theme-dark .tl-toolbar,
+.tl-root.is-theme-dark .tl-displayPanel,
+.tl-root.is-theme-dark .tl-card,
+.tl-root.is-theme-dark .tl-stat {
+  border-color: var(--tl-dark-border);
+  background: var(--tl-dark-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 32px -28px rgba(0, 0, 0, 0.9);
+}
+.tl-root.is-theme-dark .tl-card:hover,
+.tl-root.is-theme-dark .tl-stat:hover {
+  border-color: var(--tl-dark-border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 34px -26px rgba(0, 0, 0, 0.95);
+}
+.tl-root.is-theme-dark .tl-stat.is-accent {
+  border-color: color-mix(in srgb, var(--tl-accent) 34%, var(--tl-dark-border));
+  background: color-mix(in srgb, var(--tl-accent) 8%, var(--tl-dark-surface));
+}
+.tl-root.is-theme-dark .tl-stat::before {
+  height: 2px;
+  background: var(--tl-accent);
+  opacity: 0.34;
+}
+.tl-root.is-theme-dark .tl-stat:hover::before { opacity: 0.72; }
+.tl-root.is-theme-dark .tl-card.tl-detailHero {
+  border-color: color-mix(in srgb, var(--tl-accent) 30%, var(--tl-dark-border));
+  background: color-mix(in srgb, var(--tl-accent) 7%, var(--tl-dark-surface));
+}
+.tl-root.is-theme-dark .tl-settingsPreview {
+  border-color: color-mix(in srgb, var(--tl-accent) 34%, var(--tl-dark-border));
+  background: color-mix(in srgb, var(--tl-accent) 9%, var(--tl-dark-raised));
+}
+
+/* Controls: recessed tracks, crisp raised selection, solid input wells. */
+.tl-root.is-theme-dark .tl-segment,
+.tl-root.is-theme-dark .tl-segmentWrap,
+.tl-root.is-theme-dark .tl-settingsTabs {
+  border-color: var(--tl-dark-border);
+  background: var(--tl-dark-inset);
+}
+.tl-root.is-theme-dark .tl-segBtn.is-active,
+.tl-root.is-theme-dark .tl-settingsTab.is-active {
+  background: var(--tl-dark-raised);
+  color: var(--tl-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 36%, transparent), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+.tl-root.is-theme-dark .tl-langToggle,
+.tl-root.is-theme-dark .tl-scriptToggle {
+  border-color: var(--tl-dark-border);
+  background: var(--tl-dark-inset);
+}
+.tl-root.is-theme-dark .tl-langToggle:hover,
+.tl-root.is-theme-dark .tl-scriptToggle:hover { border-color: var(--tl-dark-border-strong); }
+.tl-root.is-theme-dark .tl-langChoice { color: var(--tl-dark-text-2); }
+.tl-root.is-theme-dark .tl-langChoice.is-active {
+  background: var(--tl-dark-raised);
+  color: var(--tl-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 36%, transparent), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+.tl-root.is-theme-dark .tl-btn.is-brand {
+  border-color: color-mix(in srgb, var(--tl-accent) 56%, var(--tl-dark-border));
+  background: color-mix(in srgb, var(--tl-accent) 14%, var(--tl-dark-surface));
+  box-shadow: none;
+}
+.tl-root.is-theme-dark .tl-btn.is-brand:hover:not(:disabled) {
+  border-color: var(--tl-accent);
+  background: color-mix(in srgb, var(--tl-accent) 21%, var(--tl-dark-surface));
+}
+.tl-root.is-theme-dark .tl-input,
+.tl-root.is-theme-dark .tl-select,
+.tl-root.is-theme-dark .tl-dateInput,
+.tl-root.is-theme-dark .tl-feedbackTextarea {
+  border-color: var(--tl-dark-border);
+  background: var(--tl-dark-inset);
+  color: var(--tl-dark-text);
+}
+.tl-root.is-theme-dark .tl-searchInput::placeholder { opacity: 0.82; }
+
+/* Header chrome and avatars keep their accent identity without pale fills under white ink. */
+.tl-root.is-theme-dark .tl-authorBadge {
+  border-color: color-mix(in srgb, var(--tl-accent) 28%, var(--tl-dark-border));
+  background: var(--tl-dark-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.tl-root.is-theme-dark .tl-authorAvatar,
+.tl-root.is-theme-dark .tl-sponsorBylineAvatar {
+  color: #ffffff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tl-accent) 44%, #0f1726), color-mix(in srgb, #8b7cf6 38%, #0f1726));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.tl-root.is-theme-dark .tl-versionBox {
+  border-color: var(--tl-dark-border);
+  background: var(--tl-dark-raised);
+}
+.tl-root.is-theme-dark .tl-versionBox.has-update {
+  border-color: color-mix(in srgb, var(--tl-accent) 58%, var(--tl-dark-border));
+  background: color-mix(in srgb, var(--tl-accent) 12%, var(--tl-dark-raised));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tl-accent) 14%, transparent);
+}
+.tl-root.is-theme-dark .tl-updateAvailable { background: color-mix(in srgb, var(--tl-accent) 18%, var(--tl-dark-raised)); }
+.tl-root.is-theme-dark .tl-updateAvailable:hover:not(:disabled) { background: color-mix(in srgb, var(--tl-accent) 26%, var(--tl-dark-raised)); }
+
+/* Floating version center, tour, sponsor and feedback surfaces are fully opaque and blur-free. */
+.tl-root.is-theme-dark .tl-tourCard,
+.tl-root.is-theme-dark .tl-versionPanel,
+.tl-root.is-theme-dark .tl-versionConfirmCard,
+.tl-root.is-theme-dark .tl-sponsorCard {
+  border-color: color-mix(in srgb, var(--tl-accent) 26%, var(--tl-dark-border-strong));
+  background: var(--tl-dark-raised);
+  color: var(--tl-dark-text);
+  box-shadow: 0 26px 56px -22px rgba(0, 0, 0, 0.78), 0 10px 24px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.tl-root.is-theme-dark .tl-versionConfirmOverlay,
+.tl-root.is-theme-dark .tl-sponsorOverlay {
+  background: rgba(2, 5, 10, 0.74);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.tl-root.is-theme-dark .tl-versionItem {
+  border-color: var(--tl-dark-border);
+  background: color-mix(in srgb, var(--tl-accent) 3%, var(--tl-dark-surface));
+}
+.tl-root.is-theme-dark .tl-versionItem:hover {
+  border-color: color-mix(in srgb, var(--tl-accent) 52%, var(--tl-dark-border-strong));
+  background: color-mix(in srgb, var(--tl-accent) 9%, var(--tl-dark-raised));
+}
+.tl-root.is-theme-dark .tl-versionItem.is-selected {
+  border-color: color-mix(in srgb, var(--tl-accent) 68%, var(--tl-dark-border-strong));
+  background: color-mix(in srgb, var(--tl-accent) 13%, var(--tl-dark-raised));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 20%, transparent);
+}
+.tl-root.is-theme-dark .tl-versionBadge { background: color-mix(in srgb, var(--tl-dark-text-2) 16%, var(--tl-dark-surface)); }
+.tl-root.is-theme-dark .tl-versionBadge.is-newer { background: color-mix(in srgb, var(--tl-accent) 18%, var(--tl-dark-surface)); }
+.tl-root.is-theme-dark .tl-versionBadge.is-current { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 19%, var(--tl-dark-surface)); }
+
+/* Filled confirm actions use deep tinted stock so white labels keep strong contrast on every accent. */
+.tl-root.is-theme-dark .tl-versionConfirmBtn.is-primary {
+  border-color: color-mix(in srgb, var(--tl-accent) 64%, var(--tl-dark-border-strong));
+  background: color-mix(in srgb, var(--tl-accent) 34%, #0b1220);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.8);
+}
+.tl-root.is-theme-dark .tl-versionConfirmBtn.is-primary:hover {
+  border-color: var(--tl-accent);
+  background: color-mix(in srgb, var(--tl-accent) 42%, #0b1220);
+  color: #ffffff;
+}
+.tl-root.is-theme-dark .tl-versionConfirmBtn.is-rollback {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 60%, var(--tl-dark-border-strong));
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 32%, #0b1220);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.8);
+}
+.tl-root.is-theme-dark .tl-versionConfirmBtn.is-rollback:hover {
+  border-color: var(--dsw-alias-state-warn-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, #0b1220);
+  color: #ffffff;
+}
+
+/* Inline dialog wells and small controls: opaque stock rather than translucent layers. */
+.tl-root.is-theme-dark .tl-sponsorBody {
+  border-color: var(--tl-dark-border);
+  background: var(--tl-dark-inset);
+}
+.tl-root.is-theme-dark .tl-sponsorBody.is-filled {
+  border-color: color-mix(in srgb, var(--tl-accent) 24%, var(--tl-dark-border));
+  background: var(--tl-dark-surface);
+}
+.tl-root.is-theme-dark .tl-feedbackTypeBtn,
+.tl-root.is-theme-dark .tl-feedbackContactItem {
+  border-color: var(--tl-dark-border-strong);
+  background: var(--tl-dark-surface);
+}
+.tl-root.is-theme-dark .tl-feedbackEnv {
+  border-color: color-mix(in srgb, var(--tl-accent) 34%, var(--tl-dark-border));
+  background: color-mix(in srgb, var(--tl-accent) 6%, var(--tl-dark-surface));
+}
+.tl-root.is-theme-dark .tl-feedbackEnvText {
+  border-color: var(--tl-dark-border);
+  background: var(--tl-dark-inset);
+}
+.tl-root.is-theme-dark .tl-settingsFooter {
+  border-color: color-mix(in srgb, var(--tl-accent) 28%, var(--tl-dark-border));
+  background: color-mix(in srgb, var(--tl-accent) 5%, var(--tl-dark-surface));
+}
+.tl-root.is-theme-dark .tl-themeDarkNote {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--tl-dark-border);
+  border-radius: 10px;
+  background: var(--tl-dark-inset);
+  color: var(--tl-dark-text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.tl-root.is-theme-dark .tl-themeDarkNote::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tl-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 18%, transparent);
+}
 `;
+
+    function isChineseLanguageTag(tag) {
+      return /^zh(?:[-_]|$)/i.test(String(tag || '').trim());
+    }
+
+    // Default is derived locally from the user's ordered browser/OS languages:
+    // any Chinese primary language starts in Simplified Chinese, everything else in English.
+    function detectUserLanguage(nav, hostLocale) {
+      const tags = [];
+      if (nav && Array.isArray(nav.languages)) {
+        for (const tag of nav.languages) {
+          if (typeof tag === 'string' && tag.trim()) tags.push(tag.trim());
+        }
+      }
+      if (!tags.length && nav && typeof nav.language === 'string' && nav.language.trim()) tags.push(nav.language.trim());
+      if (tags.length) return isChineseLanguageTag(tags[0]) ? LANGUAGE_ZH_HANS : LANGUAGE_EN;
+      return isChineseLanguageTag(hostLocale) ? LANGUAGE_ZH_HANS : LANGUAGE_EN;
+    }
+
+    function normalizeLanguagePreference(value) {
+      let raw = value;
+      if (typeof raw === 'string') {
+        try { raw = JSON.parse(raw); } catch { return null; }
+      }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !LANGUAGE_OPTIONS.includes(raw.language)) return null;
+      const remembered = raw.zhVariant === LANGUAGE_ZH_HANT ? LANGUAGE_ZH_HANT : LANGUAGE_ZH_HANS;
+      if (raw.language === LANGUAGE_ZH_HANT) return { language: LANGUAGE_ZH_HANT, zhVariant: LANGUAGE_ZH_HANT };
+      if (raw.language === LANGUAGE_ZH_HANS) return { language: LANGUAGE_ZH_HANS, zhVariant: LANGUAGE_ZH_HANS };
+      return { language: LANGUAGE_EN, zhVariant: remembered };
+    }
+
+    function readStoredLanguagePreference() {
+      try {
+        return normalizeLanguagePreference(window.localStorage.getItem(LANGUAGE_PREFERENCE_KEY));
+      } catch {
+        return null;
+      }
+    }
+
+    function writeStoredLanguagePreference(preference) {
+      try {
+        window.localStorage.setItem(LANGUAGE_PREFERENCE_KEY, JSON.stringify(preference));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function resolveInitialLanguagePreference(hostLocale) {
+      const stored = readStoredLanguagePreference();
+      if (stored) return stored;
+      return {
+        language: detectUserLanguage(typeof navigator !== 'undefined' ? navigator : null, hostLocale),
+        zhVariant: LANGUAGE_ZH_HANS,
+      };
+    }
+
+    function translateMessage(language, key, params) {
+      const dict = language === LANGUAGE_ZH_HANT ? ZH_HANT : (language === LANGUAGE_ZH_HANS ? ZH : EN);
+      const template = dict[key] !== undefined ? dict[key] : (EN[key] !== undefined ? EN[key] : key);
+      if (!params) return template;
+      return template.replace(/\{(\w+)\}/g, (match, name) => (Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match));
+    }
 
     function isZh(locale) {
       return String(locale || '').toLowerCase().startsWith('zh');
+    }
+
+    function isZhHant(locale) {
+      const tag = String(locale || '').toLowerCase();
+      return tag === 'zh-hant' || tag.startsWith('zh-hant-') || /^zh-(tw|hk|mo)(?:-|$)/.test(tag);
+    }
+
+    function intlLocale(locale) {
+      return isZhHant(locale) ? 'zh-TW' : (isZh(locale) ? 'zh-CN' : 'en-US');
     }
 
     function formatInteger(value) {
@@ -4798,8 +5781,8 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       const n = Number.isFinite(value) ? value : 0;
       const abs = Math.abs(n);
       if (isZh(locale)) {
-        if (abs >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + '亿';
-        if (abs >= 1e4) return (n / 1e4).toFixed(1).replace(/\.?0+$/, '') + '万';
+        if (abs >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + (isZhHant(locale) ? '億' : '亿');
+        if (abs >= 1e4) return (n / 1e4).toFixed(1).replace(/\.?0+$/, '') + (isZhHant(locale) ? '萬' : '万');
         return formatInteger(n);
       }
       if (abs >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
@@ -4836,7 +5819,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         hour12: false,
       };
       if (withSeconds) options.second = '2-digit';
-      return new Intl.DateTimeFormat(isZh(locale) ? 'zh-CN' : 'en-US', options).format(date);
+      return new Intl.DateTimeFormat(intlLocale(locale), options).format(date);
     }
 
     function shortId(id) {
@@ -4899,12 +5882,12 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       if (selectedUnit === 'K') return explicit(n / 1e3, 'K');
       if (selectedUnit === 'M') return explicit(n / 1e6, 'M');
       if (selectedUnit === 'B') return explicit(n / 1e9, 'B');
-      if (selectedUnit === 'wan') return explicit(n / 1e4, '万');
-      if (selectedUnit === 'yi') return explicit(n / 1e8, '亿');
+      if (selectedUnit === 'wan') return explicit(n / 1e4, isZhHant(locale) ? '萬' : '万');
+      if (selectedUnit === 'yi') return explicit(n / 1e8, isZhHant(locale) ? '億' : '亿');
       const abs = Math.abs(n);
       if (isZh(locale)) {
-        if (abs >= 1e8) return fmt(n / 1e8, 2) + '亿';
-        if (abs >= 1e4) return fmt(n / 1e4, 1) + '万';
+        if (abs >= 1e8) return fmt(n / 1e8, 2) + (isZhHant(locale) ? '億' : '亿');
+        if (abs >= 1e4) return fmt(n / 1e4, 1) + (isZhHant(locale) ? '萬' : '万');
         return fmt(n, 0);
       }
       if (abs >= 1e9) return fmt(n / 1e9, 2) + 'B';
@@ -6195,7 +7178,34 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
     }
 
     function UsagePage({ ctx, themeHook }) {
-      const { locale, t } = useLocale(ctx);
+      const hostI18n = useLocale(ctx);
+      const [languagePreference, setLanguagePreference] = useState(() => resolveInitialLanguagePreference(hostI18n.locale));
+      const language = languagePreference.language;
+      const isChineseUi = language !== LANGUAGE_EN;
+      const isTraditionalUi = language === LANGUAGE_ZH_HANT;
+      const locale = intlLocale(language);
+      const t = useCallback((key, params) => translateMessage(language, key, params), [language]);
+      activePluginLanguage = language;
+      const selectLanguagePreference = next => {
+        const normalized = normalizeLanguagePreference(next);
+        if (!normalized) return;
+        activePluginLanguage = normalized.language;
+        setLanguagePreference(normalized);
+        writeStoredLanguagePreference(normalized);
+      };
+      const togglePluginLanguage = () => {
+        if (language === LANGUAGE_EN) {
+          const target = languagePreference.zhVariant === LANGUAGE_ZH_HANT ? LANGUAGE_ZH_HANT : LANGUAGE_ZH_HANS;
+          selectLanguagePreference({ language: target, zhVariant: target });
+        } else {
+          const remembered = language === LANGUAGE_ZH_HANT ? LANGUAGE_ZH_HANT : LANGUAGE_ZH_HANS;
+          selectLanguagePreference({ language: LANGUAGE_EN, zhVariant: remembered });
+        }
+      };
+      const chooseChineseScript = script => {
+        const target = script === LANGUAGE_ZH_HANT ? LANGUAGE_ZH_HANT : LANGUAGE_ZH_HANS;
+        selectLanguagePreference({ language: target, zhVariant: target });
+      };
       const useThemeSnapshot = typeof themeHook === 'function' ? themeHook : useFallbackColorScheme;
       const colorScheme = useThemeSnapshot(selectColorScheme) === 'dark' ? 'dark' : 'light';
       const [overrides, setOverrides] = useState(readStoredOverrides);
@@ -6715,17 +7725,17 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         if (!file) return;
         const mime = String(file.type || '').toLowerCase();
         const kind = mime.startsWith('video/') ? 'video' : (mime.startsWith('image/') ? 'image' : inferBgMediaKind(file.name));
-        if (!kind) { setNotice(t('display.bgMediaInvalid')); return; }
-        if (Number(file.size) > 300 * 1024 * 1024) { setNotice(t('display.bgMediaTooLarge')); return; }
+      if (!kind) { setNotice({ key: 'display.bgMediaInvalid' }); return; }
+      if (Number(file.size) > 300 * 1024 * 1024) { setNotice({ key: 'display.bgMediaTooLarge' }); return; }
         if (typeof indexedDB === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
-          setNotice(t('display.bgMediaUnsupported'));
+      setNotice({ key: 'display.bgMediaUnsupported' });
           return;
         }
         const id = 'media-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
         try {
           await writeBgMediaBlob(id, file);
         } catch {
-          setNotice(t('display.bgMediaSaveFailed'));
+        setNotice({ key: 'display.bgMediaSaveFailed' });
           return;
         }
         const oldId = display.bgMediaId;
@@ -6797,8 +7807,8 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         setStorageWarning(!stored);
         setPricingRevision(revision => revision + 1);
         setNotice(stored
-          ? { text: t('pricing.saved'), tone: 'success' }
-          : { text: t('pricing.storageError'), tone: 'error' });
+          ? { key: 'pricing.saved', tone: 'success' }
+          : { key: 'pricing.storageError', tone: 'error' });
       }
 
       function handleReset() {
@@ -6808,8 +7818,8 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         setConfirmReset(false);
         setPricingRevision(revision => revision + 1);
         setNotice(stored
-          ? { text: t('pricing.resetDone'), tone: 'success' }
-          : { text: t('pricing.storageError'), tone: 'error' });
+          ? { key: 'pricing.resetDone', tone: 'success' }
+          : { key: 'pricing.storageError', tone: 'error' });
       }
 
       function closeSettings() {
@@ -7125,7 +8135,8 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       function versionOverview(version) {
         const entry = VERSION_OVERVIEWS[version];
         if (!entry) return t('update.overviewFallback', { version });
-        return String(locale || '').toLowerCase().startsWith('zh') ? entry.zh : entry.en;
+        if (isZhHant(locale)) return entry.zhHant || entry.zh;
+        return isZh(locale) ? entry.zh : entry.en;
       }
 
       function chooseVersion(version) {
@@ -7160,7 +8171,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         }
         if (!osName) osName = '—';
         const localeKey = String(locale || '').toLowerCase();
-        const localeName = localeKey.startsWith('zh') ? '简体中文' : localeKey.startsWith('en') ? 'English' : String(locale || '—');
+        const localeName = isZhHant(locale) ? '繁體中文' : localeKey.startsWith('zh') ? '简体中文' : localeKey.startsWith('en') ? 'English' : String(locale || '—');
         const env = [
           t('feedback.env.plugin') + ': v' + PLUGIN_VERSION,
           t('feedback.env.locale') + ': ' + localeName,
@@ -7545,6 +8556,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
               h('span', { className: 'tl-levelHint' }, t('display.transparencyHint')),
             ),
           ) : null,
+          display.theme !== 'dark' ? h(React.Fragment, null,
           h('div', { className: 'tl-optionRow' },
             h('span', { className: 'tl-optionLabel' }, t('display.bgStyle')),
             h('div', { className: 'tl-optionControl' },
@@ -7650,6 +8662,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
               onClick: resetBgBackdrop,
             }, h(RefreshIcon, { size: 13 }), t('display.bgReset')),
           ),
+          ) : h('div', { className: 'tl-themeDarkNote', role: 'note' }, t('display.themeDarkHint')),
           h('div', { className: 'tl-optionRow' },
             h('span', { className: 'tl-optionLabel' }, t('display.accent')),
             h('div', { className: 'tl-optionControl' },
@@ -7967,6 +8980,28 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           h('span', null, checkLabel),
         ),
       );
+      const languageSwitcher = h('div', { className: 'tl-langCluster' },
+        h('button', {
+          type: 'button',
+          className: 'tl-langToggle',
+          title: isChineseUi ? t('language.switchToEnglish') : t('language.switchToChinese'),
+          'aria-label': isChineseUi ? t('language.switchToEnglish') : t('language.switchToChinese'),
+          onClick: togglePluginLanguage,
+        },
+          h('span', { className: 'tl-langChoice' + (language === LANGUAGE_EN ? ' is-active' : ''), lang: 'en' }, t('language.english')),
+          h('span', { className: 'tl-langChoice' + (isChineseUi ? ' is-active' : ''), lang: isTraditionalUi ? 'zh-Hant' : 'zh-Hans' }, t('language.chinese')),
+        ),
+        isChineseUi ? h('button', {
+          type: 'button',
+          className: 'tl-scriptToggle',
+          title: isTraditionalUi ? t('language.useSimplified') : t('language.useTraditional'),
+          'aria-label': isTraditionalUi ? t('language.useSimplified') : t('language.useTraditional'),
+          onClick: () => chooseChineseScript(isTraditionalUi ? LANGUAGE_ZH_HANS : LANGUAGE_ZH_HANT),
+        },
+          h('span', { className: 'tl-langChoice' + (!isTraditionalUi ? ' is-active' : ''), lang: 'zh-Hans' }, t('language.simplified')),
+          h('span', { className: 'tl-langChoice' + (isTraditionalUi ? ' is-active' : ''), lang: 'zh-Hant' }, t('language.traditional')),
+        ) : null,
+      );
       const header = h('header', { className: 'tl-header' },
         h('div', { className: 'tl-headerMain' },
           h('div', { className: 'tl-eyebrow' },
@@ -8043,6 +9078,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             title: t('tour.help'),
             onClick: () => { if (tourStep >= 0) finishTour(); else startTour(); },
           }, h(HelpIcon, { size: 15 })),
+          languageSwitcher,
         ),
       );
 
@@ -8803,7 +9839,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             key: 'notice',
             className: 'tl-notice' + (notice.tone === 'error' ? ' is-error' : ''),
             role: 'status',
-          }, notice.text));
+          }, t(notice.key)));
         }
         if (overrideCount > 0) {
           if (confirmReset) {
@@ -9266,7 +10302,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           const contextWindow = Number.isFinite(detail.contextWindow) && detail.contextWindow > 0 ? detail.contextWindow : null;
           const speedValue = Number(detail.outputTokensPerSec);
           const speedText = Number.isFinite(speedValue) && speedValue > 0
-            ? speedValue.toLocaleString(isZh(locale) ? 'zh-CN' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' tok/s'
+        ? speedValue.toLocaleString(intlLocale(locale), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' tok/s'
             : '—';
           const statTile = (key, label, value, hint, tone) => h('div', {
             key,
@@ -9609,7 +10645,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             : (point.key || point.label);
           const dPct = (part, whole) => whole > 0 ? Math.max(0, Math.min(100, part / whole * 100)) : 0;
           const dPctText = (part, whole) => whole > 0 ? formatPercent(part, whole) : '—';
-          const dOne = value => value === null || !Number.isFinite(value) ? '—' : value.toLocaleString(isZh(locale) ? 'zh-CN' : 'en-US', { maximumFractionDigits: 1 });
+        const dOne = value => value === null || !Number.isFinite(value) ? '—' : value.toLocaleString(intlLocale(locale), { maximumFractionDigits: 1 });
           const dBar = percent => h('span', { className: 'tl-miniTrack tl-detailTrack', 'aria-hidden': true },
             h('span', { style: { width: Math.max(0, Math.min(100, percent || 0)) + '%' } }),
           );
@@ -10051,7 +11087,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         + ' is-motion-' + display.motion;
       const accentToken = ACCENT_TOKENS[display.accent] || ACCENT_TOKENS.brand;
       const bgIntensity = Math.max(0, Math.min(100, Number.isFinite(display.bgIntensity) ? display.bgIntensity : BG_DEFAULTS.bgIntensity));
-      const mediaSrc = display.bgStyle === 'media'
+      const mediaSrc = display.theme !== 'dark' && display.bgStyle === 'media'
         ? (display.bgMediaId ? bgMediaObjectUrl : (isPlayableBgMediaUrl(display.bgMediaUrl) ? String(display.bgMediaUrl).trim() : ''))
         : '';
       const rootStyle = { '--tl-accent': 'var(' + accentToken + ')', '--tl-bg-intensity': String(bgIntensity / 100) };
@@ -10336,6 +11372,8 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       return h('div', {
         className: rootClass,
         style: rootStyle,
+        lang: language,
+        'data-language': language,
       },
         h('style', null, CSS),
         h('div', { className: 'tl-ambient', 'aria-hidden': true },
@@ -10455,7 +11493,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
         }
         if (bad.size > 0) {
           setInvalid(bad);
-          setError(t('pricing.saveError'));
+          setError('pricing.saveError');
           window.requestAnimationFrame(() => {
             const first = containerRef.current?.querySelector('input[aria-invalid="true"]');
             if (first && typeof first.focus === 'function') first.focus();
@@ -10506,7 +11544,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
             ))),
           ),
         ),
-        error ? h('p', { id: 'tl-pricing-error', className: 'tl-editorError', role: 'alert' }, error) : null,
+        error ? h('p', { id: 'tl-pricing-error', className: 'tl-editorError', role: 'alert' }, t(error)) : null,
         h('div', { className: 'tl-editorActions' },
           h('button', { type: 'button', className: 'tl-btn', onClick: onCancel }, t('pricing.cancel')),
           h('button', { type: 'button', className: 'tl-btn is-brand', onClick: handleSave }, t('pricing.save')),
@@ -10518,7 +11556,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
       inject: ['slots', 'locale', 'remote', 'remote.pluginManager'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { en: EN, zh: ZH }), 'token-ledger: dictionaries');
-        const t = ctx.locale.bind(NS);
+        activePluginLanguage = resolveInitialLanguagePreference(ctx.locale.getSnapshot?.().active).language;
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: 'token-ledger',
@@ -10527,7 +11565,7 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
           name: 'sidebar.panellist',
           id: 'token-ledger',
           order: 35,
-          label: () => t('nav.label'),
+          label: () => translateMessage(activePluginLanguage, 'nav.label'),
         }, LedgerIcon));
       },
     };
