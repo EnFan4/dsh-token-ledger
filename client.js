@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
     const ONBOARDING_KEY = 'dsh.token-ledger.onboarding.v1';
     const ONBOARDING_VERSION = 1;
     // Keep PLUGIN_VERSION in sync with package.json (checked by the smoke test).
-    const PLUGIN_VERSION = '1.25.8';
+    const PLUGIN_VERSION = '1.26.0';
     const UPDATE_CHECK_MS = 30 * 60 * 1000;
     const VERSION_CATALOG_URL = 'https://registry.npmjs.org/@enfan%2Fdsh-token-ledger';
     const AUTO_UPDATE_KEY = 'dsh.token-ledger.auto-update.v1';
@@ -28,6 +28,11 @@ window.__ModuleLoader__.load({
     ];
     // Concise, hand-written release overviews shown in the version panel.
     const VERSION_OVERVIEWS = {
+      '1.26.0': {
+        zh: '完善深色模式：会话、时间明细、模型与单价表格全面采用深色表面，增强赞助与反馈弹窗的文字可读性。',
+        zhHant: '完善深色模式：會話、時間明細、模型與單價表格全面採用深色表面，增強贊助與反饋彈窗的文字可讀性。',
+        en: 'Polishes Dark mode with fully dark data tables and pricing inputs, more legible native controls, and larger, higher-contrast Sponsor and Feedback dialog copy.',
+      },
       '1.25.8': {
         zh: '新增独立高对比深色模式，以及右上角 English / 中文 / 简体 · 繁體 切换与本地语言自动识别。',
         zhHant: '新增獨立高對比深色模式，以及右上角 English / 中文 / 簡體 · 繁體 切換與本地語言自動識別。',
@@ -5693,6 +5698,278 @@ a.tl-feedbackContactItem:focus-visible { outline: 2px solid var(--dsw-alias-bran
   border-radius: 50%;
   background: var(--tl-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 18%, transparent);
+}
+
+/* Embedded sponsor artwork stays readable without opening a white lightbox in the middle of the dark dialog. */
+.tl-root.is-theme-dark .tl-sponsorFigure {
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--tl-accent) 36%, var(--tl-dark-border));
+  background: var(--tl-dark-raised);
+  box-shadow: 0 20px 42px -22px rgba(0, 0, 0, 0.92), 0 0 0 5px color-mix(in srgb, var(--tl-accent) 8%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.tl-root.is-theme-dark .tl-sponsorFigure:hover {
+  border-color: color-mix(in srgb, var(--tl-accent) 58%, var(--tl-dark-border-strong));
+  box-shadow: 0 24px 46px -22px rgba(0, 0, 0, 0.96), 0 0 0 6px color-mix(in srgb, var(--tl-accent) 12%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.tl-root.is-theme-dark .tl-sponsorImage {
+  border-radius: 13px;
+  filter: brightness(0.68) contrast(1.08) saturate(0.9);
+}
+
+/* Native controls and text selection must not flash an OS-white popup or selection with pale inherited ink. */
+.tl-root.is-theme-dark option,
+.tl-root.is-theme-dark optgroup {
+  background-color: var(--tl-dark-raised);
+  color: var(--tl-dark-text);
+}
+.tl-root.is-theme-dark option:checked {
+  background-color: color-mix(in srgb, var(--tl-accent) 24%, var(--tl-dark-raised));
+  color: var(--tl-dark-text);
+}
+.tl-root.is-theme-dark ::selection {
+  background: color-mix(in srgb, var(--tl-accent) 42%, var(--tl-dark-raised));
+  color: #ffffff;
+}
+.tl-root.is-theme-dark input:-webkit-autofill,
+.tl-root.is-theme-dark textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--tl-dark-text);
+  caret-color: var(--tl-dark-text);
+  box-shadow: 0 0 0 1000px var(--tl-dark-inset) inset;
+}
+
+/* Data tables are native layout islands. Paint the wrapper, every row layer and every cell explicitly so host defaults can never leave white sheets in dark mode. */
+.tl-root.is-theme-dark .tl-tableWrap {
+  border-color: var(--tl-dark-border) !important;
+  background-color: var(--tl-dark-canvas) !important;
+  color: #e8eef8 !important;
+}
+.tl-root.is-theme-dark .tl-table,
+.tl-root.is-theme-dark .tl-table thead,
+.tl-root.is-theme-dark .tl-table tbody,
+.tl-root.is-theme-dark .tl-table tr {
+  background-color: var(--tl-dark-canvas) !important;
+  color: #e8eef8 !important;
+}
+.tl-root.is-theme-dark .tl-table th {
+  border-bottom-color: var(--tl-dark-border) !important;
+  background-color: var(--tl-dark-raised) !important;
+  color: #d7e1f0 !important;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.tl-root.is-theme-dark .tl-table td {
+  border-bottom-color: var(--tl-dark-border) !important;
+  background-color: var(--tl-dark-canvas) !important;
+  color: #e8eef8 !important;
+  font-variant-numeric: tabular-nums;
+}
+.tl-root.is-theme-dark .tl-table tbody tr:hover td {
+  background-color: var(--tl-dark-raised) !important;
+}
+.tl-root.is-theme-dark .tl-table tbody tr.tl-sessionRow.is-clickable:hover td {
+  background-color: color-mix(in srgb, var(--tl-accent) 7%, var(--tl-dark-raised)) !important;
+}
+.tl-root.is-theme-dark .tl-table tbody tr.tl-sessionRow.is-active td {
+  background-color: color-mix(in srgb, var(--tl-accent) 11%, var(--tl-dark-raised)) !important;
+}
+.tl-root.is-theme-dark .tl-table tbody tr.tl-sessionRow:focus-within td {
+  background-color: color-mix(in srgb, var(--tl-accent) 6%, var(--tl-dark-canvas)) !important;
+}
+.tl-root.is-theme-dark .tl-table tbody tr:last-child td { border-bottom: 0 !important; }
+.tl-root.is-theme-dark .tl-table .tl-emptyRow { color: #cbd6e8 !important; }
+
+/* Pricing wells, notes and validation messages: explicit high-contrast ink on every control. */
+.tl-root.is-theme-dark .tl-input {
+  border-color: var(--tl-dark-border) !important;
+  background-color: var(--tl-dark-inset) !important;
+  color: #f4f7fc !important;
+  caret-color: var(--tl-accent);
+}
+.tl-root.is-theme-dark .tl-input::placeholder { color: #9fb2cc !important; opacity: 1; }
+.tl-root.is-theme-dark .tl-input:focus {
+  border-color: var(--tl-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 22%, transparent) !important;
+}
+.tl-root.is-theme-dark .tl-input.is-invalid {
+  border-color: var(--dsw-alias-state-error-primary) !important;
+  background-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, var(--tl-dark-inset)) !important;
+}
+.tl-root.is-theme-dark .tl-editorNote,
+.tl-root.is-theme-dark .tl-editorError {
+  color: #d7e1f0 !important;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.tl-root.is-theme-dark .tl-editorError { color: #ffb3bd !important; }
+
+/* Sponsor & feedback: larger, opaque, softer-on-the-eyes copy with AA+ contrast at every level. */
+.tl-root.is-theme-dark .tl-sponsorTitle,
+.tl-root.is-theme-dark .tl-feedbackTitle {
+  color: #f4f7fc;
+  font-weight: 700;
+}
+.tl-root.is-theme-dark .tl-sponsorByline {
+  color: #dbe4f2;
+  font-size: 13px;
+  font-weight: 500;
+}
+.tl-root.is-theme-dark .tl-sponsorBylineRole { color: #cbd6e8; font-weight: 600; }
+.tl-root.is-theme-dark .tl-sponsorEmpty {
+  color: #dbe4f2;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.tl-root.is-theme-dark .tl-sponsorContent {
+  color: #e8eef8;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.tl-root.is-theme-dark .tl-sponsorThanks {
+  color: #f4f7fc;
+  font-size: 18px;
+  line-height: 1.72;
+  letter-spacing: 0.015em;
+}
+.tl-root.is-theme-dark .tl-sponsorSignature {
+  color: #93c8ff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.tl-root.is-theme-dark .tl-sponsorSignName { color: #a8d2ff; }
+.tl-root.is-theme-dark .tl-sponsorDisclaimer {
+  color: #cbd6e8;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  opacity: 1;
+}
+.tl-root.is-theme-dark .tl-feedbackSubtitle {
+  color: #dbe4f2;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+.tl-root.is-theme-dark .tl-feedbackLabel {
+  color: #e8eef8;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+.tl-root.is-theme-dark .tl-feedbackCounter {
+  color: #cbd6e8;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 1;
+}
+.tl-root.is-theme-dark .tl-feedbackTypeBtn {
+  border-color: var(--tl-dark-border-strong);
+  background: var(--tl-dark-inset);
+  color: #e3ebf7;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+.tl-root.is-theme-dark .tl-feedbackTypeBtn:hover {
+  border-color: color-mix(in srgb, var(--tl-accent) 62%, var(--tl-dark-border-strong));
+  background: var(--tl-dark-raised);
+  color: #f4f7fc;
+}
+.tl-root.is-theme-dark .tl-feedbackTypeBtn.is-active {
+  border-color: color-mix(in srgb, var(--tl-accent) 72%, var(--tl-dark-border-strong));
+  background: color-mix(in srgb, var(--tl-accent) 17%, var(--tl-dark-raised));
+  color: #a9d4ff;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 22%, transparent);
+}
+.tl-root.is-theme-dark .tl-feedbackTextarea {
+  border-color: var(--tl-dark-border-strong) !important;
+  background-color: var(--tl-dark-inset) !important;
+  color: #f4f7fc !important;
+  caret-color: var(--tl-accent);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.tl-root.is-theme-dark .tl-feedbackTextarea::placeholder { color: #a9b9cf; opacity: 1; }
+.tl-root.is-theme-dark .tl-feedbackTextarea:focus {
+  border-color: var(--tl-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 22%, transparent);
+}
+.tl-root.is-theme-dark .tl-feedbackEnv {
+  border-color: color-mix(in srgb, var(--tl-accent) 42%, var(--tl-dark-border-strong));
+  background: var(--tl-dark-surface);
+}
+.tl-root.is-theme-dark .tl-feedbackEnvTitle {
+  color: #e8eef8;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.tl-root.is-theme-dark .tl-feedbackEnvToggle {
+  color: #d7e1f0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.tl-root.is-theme-dark .tl-feedbackEnvText {
+  border-color: var(--tl-dark-border-strong) !important;
+  background-color: var(--tl-dark-inset) !important;
+  color: #e8eef8 !important;
+  -webkit-text-fill-color: #e8eef8;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+  opacity: 1;
+}
+.tl-root.is-theme-dark .tl-feedbackEnvText:focus {
+  border-color: var(--tl-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-accent) 20%, transparent);
+}
+.tl-root.is-theme-dark .tl-feedbackActions .tl-btn {
+  height: 38px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.tl-root.is-theme-dark .tl-feedbackSubmit.is-disabled,
+.tl-root.is-theme-dark .tl-feedbackCopy:disabled {
+  border-color: var(--tl-dark-border) !important;
+  background: var(--tl-dark-inset) !important;
+  color: #cbd6e8 !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+.tl-root.is-theme-dark .tl-feedbackGithubHint {
+  color: #d7e1f0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+}
+.tl-root.is-theme-dark .tl-feedbackContact { border-top-color: var(--tl-dark-border); }
+.tl-root.is-theme-dark .tl-feedbackContactTitle {
+  color: #e8eef8;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+.tl-root.is-theme-dark .tl-feedbackContactItem {
+  border-color: var(--tl-dark-border-strong);
+  background: var(--tl-dark-surface);
+  color: #e8eef8;
+  font-size: 13.5px;
+}
+.tl-root.is-theme-dark a.tl-feedbackContactItem:hover {
+  border-color: color-mix(in srgb, var(--tl-accent) 68%, var(--tl-dark-border-strong));
+  background: color-mix(in srgb, var(--tl-accent) 10%, var(--tl-dark-raised));
+  color: #f4f7fc;
+}
+.tl-root.is-theme-dark .tl-feedbackContactLabel { color: #d7e1f0; font-weight: 600; }
+.tl-root.is-theme-dark .tl-feedbackContactValue {
+  color: #f4f7fc;
+  font-size: 14px;
+  font-weight: 650;
 }
 `;
 
